@@ -36,3 +36,5 @@ class Graph:
 
 
 graph = Graph(MAP_PATH)
+
+buildings_api = graph.buildings
