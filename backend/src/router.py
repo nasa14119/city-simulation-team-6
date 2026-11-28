@@ -1,11 +1,16 @@
+from typing import TYPE_CHECKING
+
 import uvicorn
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 
 from config import CONFIG
 from connection import Connection
 
+if TYPE_CHECKING:
+    from src.graph import Graph
 
-def server():
+
+def server(graph_api: "Graph"):
     app = FastAPI()
 
     @app.get("/")
@@ -20,6 +25,7 @@ def server():
     async def webSocket(websocket: WebSocket):
         await websocket.accept()
         con = Connection(websocket)
+        await con.init_map(graph_api)
         try:
             await con.send()
         except WebSocketDisconnect:

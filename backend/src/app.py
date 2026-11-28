@@ -1,9 +1,9 @@
 from threading import Thread
 
-import router
-from hello import main
+from graph import graph_api
+from router import server
 
 if __name__ == "__main__":
-    api = Thread(target=router.server, daemon=True)
+    api = Thread(target=server, daemon=True, args=(graph_api,))
     api.start()
-    main()
+    api.join()

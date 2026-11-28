@@ -30,6 +30,10 @@ class NodeBase(ABC):
     def cors(self) -> tuple[int, int]:
         return self._cors
 
+    @abstractmethod
+    def get_json(self) -> dict:
+        return {"type": self.type.value}
+
     @property
     @abstractmethod
     def type(self) -> NodeTypes:
@@ -93,3 +97,6 @@ class Empty(NodeBase):
 
     def connect_graph(self, instance) -> None:
         return super().connect_graph(instance)
+
+    def get_json(self):
+        return super().get_json()

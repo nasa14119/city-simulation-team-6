@@ -28,6 +28,10 @@ class Graph:
                     graph[j][i] = node
         return graph
 
+    def get_json(self):
+        fun = np.vectorize(lambda n: cast(NodeBase, n).get_json(), otypes=[object])
+        return fun(self.graph).tolist()
+
     def __connect_graph(self):
         graph = self.graph
         for node in graph.flat:

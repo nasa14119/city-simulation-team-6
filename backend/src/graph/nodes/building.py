@@ -1,3 +1,5 @@
+from enum import Enum
+
 import numpy as np
 from numpy._typing import NDArray
 
@@ -5,10 +7,16 @@ from .node_base import NodeBase, NodeTypes
 from .street import Street
 
 
+class Skins(Enum):
+    Default = "default"
+
+
 class Building(NodeBase):
     def __init__(self, cors) -> None:
         super().__init__(cors)
         self.door: Street | None = None
+        self.skin = Skins.Default
+        self.height = 2
 
     def connect_graph(self, instance):
         self.pick_random_door(instance.graph)
@@ -23,6 +31,9 @@ class Building(NodeBase):
 
     def add_door(self, door: Street):
         self.door = door
+
+    def get_json(self) -> dict:
+        return {**super().get_json(), "height": self.height, "skin": self.skin.value}
 
     @property
     def type(self):

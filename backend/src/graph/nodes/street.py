@@ -70,6 +70,9 @@ class Street(NodeBase):
             if node:
                 self.conections[key] = node
 
+    def get_json(self) -> dict:
+        return {**super().get_json(), "weight": self.weight}
+
     @property
     def type(self):
         return NodeTypes.STREET
