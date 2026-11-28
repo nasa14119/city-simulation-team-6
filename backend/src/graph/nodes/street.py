@@ -28,6 +28,10 @@ class Street(NodeBase):
         self.isBlocked = False
         self.weight = 1
 
+    @property
+    def neighbors(self):
+        return [(s, dir) for dir, s in self.conections.items()]
+
     def calc_weight(self):
         hasVehicle = 0 if self.isFree() else 1
         penalty = 0 if not self.isBlocked else BLOCKED_PENALTY()

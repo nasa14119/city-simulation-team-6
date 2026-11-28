@@ -35,6 +35,6 @@ class Graph:
             node.connect_graph(self)
 
 
-graph = Graph(MAP_PATH)
-
-buildings_api = graph.buildings
+graph_api = Graph(MAP_PATH)
+graph = graph_api.graph
+buildings_api = graph_api.buildings
