@@ -7,9 +7,9 @@ import { env } from '@modules/config';
 
 export abstract class BaseScene<T> {
   protected readonly gl: WebGL2RenderingContext;
-  private readonly program: twgl.ProgramInfo;
-  protected abstract readonly light: Light3D;
-  protected abstract readonly camera: Camera3D;
+  protected readonly program: twgl.ProgramInfo;
+  protected abstract light: Light3D;
+  protected abstract camera: Camera3D;
   private oldTime: number = 0;
   protected queue: T[] = [];
   protected ws: SmartWs<T>;
@@ -29,6 +29,7 @@ export abstract class BaseScene<T> {
 
   protected abstract render(deltaTime: number): void;
   protected abstract apply(message: T): void;
+
   protected drawObject(object: Object3DProgram, uniforms: Record<string, unknown>): void {
     this.gl.useProgram(object.programInfo.program);
     twgl.setUniforms(object.programInfo, uniforms);
@@ -37,7 +38,7 @@ export abstract class BaseScene<T> {
     //twgl.drawBufferInfo(this.gl, object.bufferInfo, gl.LINES);
   }
 
-  onFrameRender() {
+  onFrameRender(): Mat4 {
 
     const { gl } = this;
 
@@ -48,7 +49,16 @@ export abstract class BaseScene<T> {
     // Tell webgl to cull faces
     gl.enable(gl.CULL_FACE);
     gl.enable(gl.DEPTH_TEST);
+
+    //Resize canvas on each frame to avoid weird output
+    twgl.resizeCanvasToDisplaySize(gl.canvas as HTMLCanvasElement);
+    gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+
+    //Setup the camera 
+    this.camera.checkKeys();
+    return this.camera.setupViewProjection(gl);
   }
+
   draw = (newTime: number) => {
     const deltaTime = newTime - this.oldTime;
     this.oldTime = newTime;
