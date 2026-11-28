@@ -37,7 +37,6 @@ export abstract class BaseScene<T> {
     twgl.setUniforms(object.programInfo, uniforms);
     this.gl.bindVertexArray(object.vao);
     twgl.drawBufferInfo(this.gl, object.bufferInfo);
-    //twgl.drawBufferInfo(this.gl, object.bufferInfo, gl.LINES);
   }
 
   onFrameRender(): Mat4 {
@@ -55,7 +54,20 @@ export abstract class BaseScene<T> {
     twgl.resizeCanvasToDisplaySize(gl.canvas as HTMLCanvasElement);
     gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
 
-    //Setup the camera
+
+    //Setup global uniforms
+    const globalUniforms = {
+      u_lightWorldPosition: this.light.posArray,
+      u_viewWorldPosition: this.camera.posArray,
+      u_ambientLight: this.light.ambient,
+      u_diffuseLight: this.light.diffuse,
+      u_specularLight: this.light.specular,
+    }
+
+    gl.useProgram(this.program.program);
+    twgl.setUniforms(this.program, globalUniforms);
+
+    //Setup the camera 
     this.camera.checkKeys();
     return this.camera.setupViewProjection(gl);
   }
