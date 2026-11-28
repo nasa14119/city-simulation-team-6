@@ -1,9 +1,9 @@
-import * as twgl from 'twgl-base.js'
-import type { ShaderSource } from '@modules/Libs/Types';
-import { Object3DProgram, Light3D, Camera3D } from '@modules/Libs/Objects';
-import { M4, type Vec3, type Mat4 } from '@modules/Libs/Transformations/3d-lib.js'
-import { SmartWs } from '@modules/WebSocket/helper.js'
-import { env } from '@modules/config';
+import * as twgl from "twgl.js";
+import type { ShaderSource } from "@modules/Libs/Types";
+import { Object3DProgram, Light3D, Camera3D } from "@modules/Libs/Objects";
+import { M4, type Vec3, type Mat4 } from "@modules/Libs/Transformations/3d-lib.js";
+import { SmartWs } from "@modules/WebSocket/helper.js";
+import { env } from "@modules/config";
 
 export abstract class BaseScene<T> {
   protected readonly gl: WebGL2RenderingContext;
@@ -22,9 +22,11 @@ export abstract class BaseScene<T> {
     this.program = twgl.createProgramInfo(gl, [vs, fs]);
     this.ws = new SmartWs<T>({
       url: `${env.BASE_WS}/ws`,
-      onChangeConnection: (connected) => { console.log(`Connection state: ${connected ? "Up" : "Down"}`) },
-      onMessage: (message) => this.queue.push(message)
-    })
+      onChangeConnection: (connected) => {
+        console.log(`Connection state: ${connected ? "Up" : "Down"}`);
+      },
+      onMessage: (message) => this.queue.push(message),
+    });
   }
 
   protected abstract render(deltaTime: number): void;
@@ -39,7 +41,6 @@ export abstract class BaseScene<T> {
   }
 
   onFrameRender(): Mat4 {
-
     const { gl } = this;
 
     // Clear the canvas
@@ -54,7 +55,7 @@ export abstract class BaseScene<T> {
     twgl.resizeCanvasToDisplaySize(gl.canvas as HTMLCanvasElement);
     gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
 
-    //Setup the camera 
+    //Setup the camera
     this.camera.checkKeys();
     return this.camera.setupViewProjection(gl);
   }
@@ -67,7 +68,7 @@ export abstract class BaseScene<T> {
     }
     this.render(deltaTime);
     requestAnimationFrame(this.draw);
-  }
+  };
 
   prepareObject(object: Object3DProgram, viewProjectionMatrix: Mat4): void {
     // Get the WebGL context and program info
@@ -106,7 +107,7 @@ export abstract class BaseScene<T> {
       u_diffuseColor: object.color,
       u_specularColor: object.color,
       u_shininess: object.shininess,
-    }
+    };
 
     this.drawObject(object, uniforms);
   }
