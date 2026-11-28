@@ -1,6 +1,6 @@
-import * as twgl from 'twgl-base.js';
-import { V3 } from '@modules/Libs/Transformations/3d-lib.js';
-import type { Color, ObjectTransforms } from '@modules/Libs/Types';
+import * as twgl from "twgl.js";
+import { V3 } from "@modules/Libs/Transformations/3d-lib.js";
+import type { Color, ObjectTransforms } from "@modules/Libs/Types";
 
 function createDefaultTransforms(): ObjectTransforms {
   return {
@@ -37,7 +37,11 @@ export class GeometryTemplate {
     this.programInfo = programInfo;
     this.arrays = arrays;
     this.bufferInfo = twgl.createBufferInfoFromArrays(gl, arrays);
-    this.vao = twgl.createVAOFromBufferInfo(gl, programInfo, this.bufferInfo) as WebGLVertexArrayObject;
+    this.vao = twgl.createVAOFromBufferInfo(
+      gl,
+      programInfo,
+      this.bufferInfo,
+    ) as WebGLVertexArrayObject;
   }
 }
 
@@ -48,14 +52,14 @@ export class Object3DProgram {
   texture: WebGLTexture | null = null;
   readonly template: GeometryTemplate;
   // Previous position, used to animate using interpolation
-  id: string = 'none';
+  id: string = "none";
   oldPosArray: V3 = V3.create(0, 0, 0);
 
   constructor(
     gl: WebGL2RenderingContext,
     programInfo: twgl.ProgramInfo,
     arrays: twgl.Arrays,
-    color: Color
+    color: Color,
   ) {
     this.template = new GeometryTemplate(gl, programInfo, arrays);
     this.transforms = createDefaultTransforms();
