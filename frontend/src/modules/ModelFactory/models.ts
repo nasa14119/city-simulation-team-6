@@ -11,18 +11,18 @@ import streetTexture from '@modules/ModelFactory/Models/Textures/road-colormap.p
 import carTexture from '@modules/ModelFactory/Models/Textures/colormap.png'
 import { type NodeNames } from '@modules/MapContext/Nodes.types'
 import type { Object3DProgram } from '@modules/Libs/Objects'
-import type { VecXYZ } from '@modules/Libs/Types'
+import type { Color, VecXYZ } from '@modules/Libs/Types'
 //Types to ensure type safety for the object factory
 type Model = {
   obj: string,
   mtl?: string | null,
-  texture?: string,
+  texture?: string | Color,
 }
 
 type ModelTypes = NodeNames | "car"
 export const MODELS: Record<ModelTypes, Model> = {
   "building": { obj: buildingObjectString, mtl: buildingMaterialString, texture: buildingTexture.src },
-  "street": { obj: roadObjectString, mtl: roadMaterialString, texture: streetTexture.src },
+  "street": { obj: tileObjectString, mtl: tileMaterialString, texture: [78, 84, 102, 255] },
   "empty": { obj: tileObjectString, mtl: tileMaterialString, texture: buildingTexture.src },
   "car": { obj: carObjectString, mtl: carMaterialString, texture: carTexture.src }
 } satisfies Record<string, Model>;

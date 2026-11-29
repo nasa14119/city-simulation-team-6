@@ -11,6 +11,7 @@ import { factory } from "@modules/ModelFactory";
 import { type CarEvents } from "@modules/WebSocket/Events";
 import { events_store } from "@modules/WebSocket";
 import type { Car } from "@modules/ModelFactory/models";
+import { BUILDING_SCALE, CAR_SCALE, TICK_MS } from "../Constants";
 
 export class CityScene extends BaseScene<CarEvents> {
   protected light: Light3D;
@@ -52,10 +53,19 @@ export class CityScene extends BaseScene<CarEvents> {
     this.mapObjects = []
     map.forEach((row, z) =>
       row.forEach((node, x) => {
-        const tile = factory.create(node.type);
+        let tile = factory.create(node.type);
         tile.setPosition(x, 0, z);
-        if (node.type === "building") {
-          tile.transforms.s.y = node.height;
+        switch (node.type) {
+          case "empty": {
+            tile.transforms.s.y = 6;
+            break;
+          }
+          case "building": {
+            tile.transforms.s.y = node.height;
+            tile.transforms.s.x = BUILDING_SCALE;
+            tile.transforms.s.z = BUILDING_SCALE;
+            break;
+          }
         }
         this.mapObjects.push(tile);
       })
@@ -77,7 +87,7 @@ export class CityScene extends BaseScene<CarEvents> {
           car.progress = 1;
         }
 
-        car.object.transforms.s = { x: 0.3, y: 0.3, z: 0.3 };
+        car.object.transforms.s = { x: CAR_SCALE, y: CAR_SCALE, z: CAR_SCALE };
         return;
       }
 
@@ -94,7 +104,6 @@ export class CityScene extends BaseScene<CarEvents> {
     for (let tile of this.mapObjects) {
       this.prepareObject(tile, viewProjectionMatrix);
     }
-    const TICK_MS = 5000;
     this.carObjects.forEach((car) => {
       car.progress = Math.max(car.progress - deltaTime / TICK_MS, 0);
       const x = car.to[1] - (car.to[1] - car.from[1]) * car.progress;

@@ -109,6 +109,7 @@ export abstract class BaseScene<T> {
       u_diffuseColor: object.color,
       u_specularColor: object.color,
       u_shininess: object.shininess,
+      u_texture: object.texture
     };
 
     this.drawObject(object, uniforms);
