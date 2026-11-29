@@ -8,8 +8,10 @@ destination_producer = MakeEventProducer(Events.AGENT_DESTINATION)
 
 class Vehicle(AgentBase):
     def step(self):
+        if not self.path:
+            return
         next_node, direction = self.path[-1]
-        if not next_node.canTransit:
+        if not next_node.canTransit():
             return
         self.street.leave(self)
         self.position = next_node.cors

@@ -38,11 +38,10 @@ export class CityScene<T> extends BaseScene<T> {
 
   makeMap(map: MapType): void {
     if (!map) return
-    const COLOR_FOR = { street: [0.3, 0.3, 0.3, 1], building: [0.4, 0.5, 0.8, 1], empty: [0.8, 0.75, 0.6, 1] } satisfies Record<NodeNames, Color>;
     this.mapObjects = []
     map.forEach((row, z) =>
       row.forEach((node, x) => {
-        const tile = factory.create(node.type, COLOR_FOR[node.type]);
+        const tile = factory.create(node.type);
         tile.setPosition(x, 0, z);
         if (node.type === "building") {
           tile.transforms.s.y = node.height;
