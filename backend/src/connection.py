@@ -52,9 +52,13 @@ class Connection(Observer):
             self.disconect()
 
     def notify(self, event, payload):
-        if event in [Events.MAP_UPDATE, Events.AGENT_MOVE, Events.AGENT_DESTINATION]:
+        if event in [Events.MAP_UPDATE, Events.AGENT_MOVE]:
             dump = jsonable_encoder({"event": event, "payload": payload})
             self.events.put_nowait(dump)
+        if event == Events.AGENT_DESTINATION:
+            self.events.put_nowait(
+                {"event": event.value, "payload": {"id": str(payload.id)}}
+            )
 
     def disconect(self):
         manager.detattachObserver(self)

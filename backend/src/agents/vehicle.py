@@ -3,6 +3,7 @@ from observer import Events, MakeEventProducer
 from .agent_base import AgentBase
 
 move_producer = MakeEventProducer(Events.AGENT_MOVE)
+destination_producer = MakeEventProducer(Events.AGENT_DESTINATION)
 
 
 class Vehicle(AgentBase):
@@ -15,6 +16,8 @@ class Vehicle(AgentBase):
         self.street.enter(self)
         self.orientation = direction
         self.path.pop()
+        if not self.path:
+            destination_producer.send(self)
         move_producer.send({"id": self.id, "position": [*self.position]})
 
     def despawn(self):
