@@ -1,4 +1,4 @@
-from asyncio import Queue, TaskGroup, get_running_loop
+from asyncio import Queue, TaskGroup
 from json import JSONDecodeError
 from typing import TYPE_CHECKING
 
@@ -18,7 +18,6 @@ class Connection(Observer):
         manager.attachObserver(self)
         self.graph_api = graph_api
         self.events = Queue()
-        self.loop = get_running_loop()
 
     async def send_map(self):
         payload = self.graph_api.get_json()
