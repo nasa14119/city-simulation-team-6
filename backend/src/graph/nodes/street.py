@@ -1,5 +1,7 @@
 from typing import cast
 
+from observer import Events, MakeEventProducer
+
 from .node_base import Direction, NodeBase, NodeTypes
 
 DIRECTIONS = {
@@ -17,6 +19,8 @@ OPPOSITES = {
 }
 
 BLOCKED_PENALTY = lambda s=None: 20
+
+trafic_producer = MakeEventProducer(Events.TRAFFIC_UPDATE)
 
 
 class Street(NodeBase):
@@ -57,6 +61,15 @@ class Street(NodeBase):
 
     def leave(self, vehicle):
         self.vehicles = [v for v in self.vehicles if vehicle != v]
+        cost = self.calc_weight()
+        if cost < 2:
+            trafic_producer.send(self)
+
+    def enter(self, vehicle):
+        self.vehicles.append(vehicle)
+        cost = self.calc_weight()
+        if cost > 10:
+            trafic_producer.send(self)
 
     def connect_graph(self, instance) -> None:
         pending = self.grab_surrounding_directionated(instance.graph, filter=self.type)

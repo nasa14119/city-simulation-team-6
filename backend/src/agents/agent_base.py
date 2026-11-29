@@ -1,8 +1,9 @@
 import heapq
 import math
-from abc import abstractmethod
+from abc import ABC, abstractmethod
 from itertools import count
 from typing import TYPE_CHECKING, cast
+from uuid import uuid4
 
 if TYPE_CHECKING:
     from src.graph import Graph
@@ -15,15 +16,32 @@ class PathNotFound(Exception):
         self.nodes = nodes
 
 
-class AgentBase:
+class AgentBase(ABC):
     @abstractmethod
     def step(self):
         pass
+
+    @abstractmethod
+    def despawn(self):
+        pass
+
+    @abstractmethod
+    def recalc(self):
+        pass
+
+    @property
+    def priority(self):
+        return self.street.weight
+
+    @property
+    def street(self) -> "Street":
+        return cast("Street", self.graph[self.position])
 
     def __init__(self, intance: "Graph", start=None) -> None:
         self.graph = intance.graph
         self.start = cast("Street", self.graph[start]) if start else None
         self.building_api = intance.buildings
+        self.id = uuid4()
         self.define_rute()
 
     @staticmethod
@@ -37,21 +55,25 @@ class AgentBase:
             self.start = fallback
         self.position = self.start.cors
         self.orientation = self.start.direction
-        self.path = self.astar(self.start, goal)
+        self.path, self.cost = self.astar(self.start, goal)
+        self.goal = goal
 
     def __reconstruct_path(
         self,
         came_from: dict["Street", tuple["Street", "Direction"]],
         start: "Street",
         end: "Street",
+        g_score: dict["Street", int],
     ):
         node = end
         path = [came_from[node]]
+        cost = 0
         while node != start:
             temp = came_from[node]
+            cost += g_score.get(node, 0)
             node = temp[0]
             path.append(temp)
-        return path
+        return path, cost
 
     def astar(self, start: "Street", goal: "Street"):
         h = self.__heuristic_fun(goal)
@@ -63,7 +85,7 @@ class AgentBase:
         while open_set:
             current_f, _, current = heapq.heappop(open_set)
             if current == goal:
-                return self.__reconstruct_path(came_from, start, goal)
+                return self.__reconstruct_path(came_from, start, goal, g_score)
             if current_f > g_score[current] + h(current):
                 continue
             for neighbor in current.neighbors:

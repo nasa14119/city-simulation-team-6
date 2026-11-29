@@ -35,7 +35,6 @@ class Connection(Observer):
         while True:
             try:
                 data = await self.ws.receive_json()
-                print(data)
                 match data["message"]:
                     case Events.MAP_UPDATE.value:
                         await self.send_map()
@@ -53,8 +52,9 @@ class Connection(Observer):
             self.disconect()
 
     def notify(self, event, payload):
-        dump = jsonable_encoder({"event": event, "payload": payload})
-        self.events.put_nowait(dump)
+        if event in [Events.MAP_UPDATE, Events.AGENT_MOVE, Events.AGENT_DESTINATION]:
+            dump = jsonable_encoder({"event": event, "payload": payload})
+            self.events.put_nowait(dump)
 
     def disconect(self):
         manager.detattachObserver(self)

@@ -5,6 +5,9 @@ from enum import Enum
 class Events(Enum):
     MAP_UPDATE = "MAP_UPDATE"
     HELLO = "HELLO"
+    TRAFFIC_UPDATE = "TRAFFIC_UPDATE"
+    AGENT_MOVE = "AGENT_MOVE"
+    AGENT_DESTINATION = "AGENT_DESTINATION"
 
 
 class EventListener(ABC):
@@ -65,3 +68,12 @@ manager = Manager()
 
 def MakeProducer() -> Producer:
     return Producer(manager)
+
+
+class MakeEventProducer:
+    def __init__(self, event: "Events"):
+        self.producer = MakeProducer()
+        self.event = event
+
+    def send(self, payload=None):
+        self.producer.send(self.event, payload)
