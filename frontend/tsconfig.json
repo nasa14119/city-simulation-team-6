@@ -1,15 +1,32 @@
 {
   "compilerOptions": {
     "paths": {
-      "@modules/*": ["./src/modules/*"],
-      "@layouts/*": ["./src/layouts/*"],
-      "@styles/*": ["./src/styles/*"],
-      "@styles": ["./src/styles/global.css"],
-      "@pages/*": ["src/pages/*"],
+      "@modules/*": [
+        "./src/modules/*"
+      ],
+      "@layouts/*": [
+        "./src/layouts/*"
+      ],
+      "@styles/*": [
+        "./src/styles/*"
+      ],
+      "@styles": [
+        "./src/styles/global.css"
+      ],
+      "@pages/*": [
+        "src/pages/*"
+      ]
     },
     "baseUrl": ".",
+    "jsx": "react-jsx",
+    "jsxImportSource": "react"
   },
   "extends": "astro/tsconfigs/strict",
-  "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist"],
+  "include": [
+    ".astro/types.d.ts",
+    "**/*"
+  ],
+  "exclude": [
+    "dist"
+  ]
 }
