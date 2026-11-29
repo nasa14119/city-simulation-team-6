@@ -14,12 +14,14 @@ class Direction(Enum):
     Right = "right"
     Up = "up"
     Down = "down"
+    Idle = "idle"
 
 
 class NodeTypes(Enum):
     EMPTY = "empty"
     STREET = "street"
     BUILDING = "building"
+    STOPLIGHT = "stopLight"
 
 
 class NodeBase(ABC):

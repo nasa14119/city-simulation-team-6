@@ -1,5 +1,7 @@
 from typing import cast
 
+import numpy as np
+
 from observer import Events, MakeEventProducer
 
 from .node_base import Direction, NodeBase, NodeTypes
@@ -9,6 +11,8 @@ DIRECTIONS = {
     "<": Direction.Left,
     "∧": Direction.Up,
     "∨": Direction.Down,
+    "v": Direction.Down,
+    "^": Direction.Up,
 }
 
 OPPOSITES = {
@@ -18,7 +22,7 @@ OPPOSITES = {
     Direction.Up: Direction.Down,
 }
 
-BLOCKED_PENALTY = lambda s=None: 20
+BLOCKED_PENALTY = lambda s=None: int(np.sqrt(s or 1))
 
 trafic_producer = MakeEventProducer(Events.TRAFFIC_UPDATE)
 
@@ -26,11 +30,15 @@ trafic_producer = MakeEventProducer(Events.TRAFFIC_UPDATE)
 class Street(NodeBase):
     def __init__(self, cors, direction):
         super().__init__(cors)
-        self.direction: Direction = DIRECTIONS[direction]
+        if not isinstance(direction, Direction):
+            self.direction: Direction = DIRECTIONS[direction]
+        else:
+            self.direction = direction
         self.vehicles = []
         self.conections: dict[Direction, Street] = {}
         self.isBlocked = False
         self.weight = 1
+        self.time = 0
 
     @property
     def neighbors(self):
@@ -38,7 +46,7 @@ class Street(NodeBase):
 
     def calc_weight(self):
         hasVehicle = 0 if self.isFree() else 1
-        penalty = 0 if not self.isBlocked else BLOCKED_PENALTY()
+        penalty = 0 if not self.isBlocked else BLOCKED_PENALTY(self.time)
         self.weight = 1 + hasVehicle + penalty
         if self.canContinue():
             self.weight += self.next_in_direction().calc_weight()
@@ -72,7 +80,9 @@ class Street(NodeBase):
             trafic_producer.send(self)
 
     def connect_graph(self, instance) -> None:
-        pending = self.grab_surrounding_directionated(instance.graph, filter=self.type)
+        pending = self.grab_surrounding_directionated(
+            instance.graph, filters=[self.type, NodeTypes.STOPLIGHT]
+        )
         opposite = OPPOSITES[self.direction]
         for key, node in pending.items():
             node = cast(Street, node)
@@ -87,5 +97,5 @@ class Street(NodeBase):
         return {**super().get_json(), "weight": self.weight}
 
     @property
-    def type(self):
+    def type(self) -> NodeTypes:
         return NodeTypes.STREET

@@ -1,5 +1,6 @@
 from operator import attrgetter
 
+from agents.agent_base import PathNotFound
 from agents.vehicle import Vehicle
 from graph import graph_api
 from observer import EventListener, Events, MakeEventProducer, manager
@@ -23,51 +24,59 @@ class TrafficManager(EventListener):
 class SpawnManagment(EventListener):
     def __init__(self, sim_manager: "Manager"):
         self.manager = sim_manager
+        self.vehicles = []
         manager.on(Events.AGENT_DESTINATION, self)
 
     def new_agent(self):
-        return Vehicle(graph_api)
+        while True:
+            try:
+                return Vehicle(graph_api)
+            except PathNotFound as e:
+                print([n.cors for n in e.nodes])
 
-    def spawn_agents(self, count):
+    def spawn_vehicles(self, count):
         for _ in range(count):
-            self.manager.agents.append(self.new_agent())
+            self.vehicles.append(self.new_agent())
+            self.manager.agents.append(self.vehicles[-1])
 
     def notify(self, payload):
         payload.despawn()
         self.manager.agents = [
-            *[a for a in self.manager.agents if a.id != payload.id],
+            *[a for a in self.manager.agents if a != payload],
             self.new_agent(),
         ]
+        self.vehicles = [v for v in self.vehicles if v != payload]
 
 
 class Manager:
     def __init__(self) -> None:
-        self.__agents_count = DEFAULT_VEHICLES
+        self.__vehicles_count = DEFAULT_VEHICLES
         self.agents: list[AgentBase] = []
         self.traffic_manager = TrafficManager(self)
         self.spawn_manager = SpawnManagment(self)
-        self.spawn_manager.spawn_agents(self.__agents_count)
+        self.spawn_manager.spawn_vehicles(self.__vehicles_count)
 
     @property
-    def agents_count(self) -> int:
-        return self.__agents_count
+    def vehicle_count(self) -> int:
+        return self.__vehicles_count
 
-    @agents_count.setter
-    def agents_count(self, count):
+    @vehicle_count.setter
+    def vehicle_count(self, count):
         if count < 1:
             print("Value need to be greater than 1")
             return
-        if count < self.__agents_count:
-            if self.__agents_count - count < 0:
+        if count < self.__vehicles_count:
+            if self.__vehicles_count - count < 0:
                 print("Value not valid")
                 return
-            deleting = self.__agents_count - count
-            for a in self.agents[-deleting]:
+            deleting = self.__vehicles_count - count
+            vehicles = self.spawn_manager.vehicles[-deleting]
+            for a in vehicles:
                 a.despawn()
-            self.agents = self.agents[0:-deleting]
+            self.agents = [a for a in self.agents if a not in vehicles]
             return
-        self.spawn_manager.spawn_agents(count - self.__agents_count)
-        self.__agents_count = len(self.agents)
+        self.spawn_manager.spawn_vehicles(count - self.__vehicles_count)
+        self.__vehicles_count = len(self.agents)
 
     def step(self):
         current = sorted(self.agents, key=attrgetter("priority"))

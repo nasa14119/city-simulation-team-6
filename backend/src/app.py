@@ -11,6 +11,7 @@ if __name__ == "__main__":
     api.start()
     # main()
     model = Manager()
+    graph_api.updtate_stop_lights()
     while True:
         model.step()
         sleep(5)
