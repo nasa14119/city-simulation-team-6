@@ -1,0 +1,82 @@
+:root {
+  --duration: 250ms;
+  --fade-duration: 200ms;
+  --width-box: 7.5rem;
+}
+.container {
+  display: grid;
+  position: relative;
+  align-items: center;
+  height: 100%;
+  padding: 5px 1rem;
+  width: var(--width-box);
+  column-gap: 0.5rem;
+  box-sizing: border-box;
+  grid-template-columns: 1fr auto auto;
+  grid-template-rows: 1fr;
+}
+.container > * {
+  z-index: 50;
+}
+@keyframes open-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes close-out {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.container::before {
+  content: "";
+  transform-origin: center center;
+  position: absolute;
+  inset-block: 0;
+  inset-inline: auto;
+  border: 1px solid white;
+  border-radius: 99999px;
+  z-index: 10;
+  width: 100%;
+  animation: open-in forwards var(--duration) ease;
+}
+
+.container[data-animation="fade"]::before {
+  animation: close-out forwards var(--duration) ease;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.container[data-animation="fade"] > * {
+  display: none;
+}
+
+@keyframes came-down {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.item {
+  opacity: 0;
+  width: var(--width-box);
+  animation: came-down var(--fade-duration) forwards ease-out;
+  animation-delay: var(--duration);
+}

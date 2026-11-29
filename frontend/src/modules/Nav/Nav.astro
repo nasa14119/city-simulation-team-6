@@ -21,7 +21,7 @@ const isSimulation = Astro.url.pathname.startsWith("/simulation");
     interpolate-size: allow-keywords;
     width: 50%;
     margin-inline: auto;
-    @apply sticky rounded-full mb-2 top-2 z-50;
+    @apply sticky rounded-full mb-2 top-2 z-20;
   }
   @media (max-width: 780px) {
     nav {
@@ -29,6 +29,6 @@ const isSimulation = Astro.url.pathname.startsWith("/simulation");
     }
   }
   ul {
-    @apply font-headings font-light flex justify-center gap-x-2 items-center py-[1lvh] p-10;
+    @apply font-headings font-light flex justify-center gap-x-2 items-center py-[1lvh] p-10 h-[5lvh];
   }
 </style>
