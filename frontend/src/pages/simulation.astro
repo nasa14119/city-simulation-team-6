@@ -5,9 +5,23 @@ import Canvas from "@modules/Canvas/Canvas.astro";
 
 <Main>
   <h1>Simulation</h1>
-  <Canvas />
+  <div id="canvas-container" hidden>
+    <Canvas />
+  </div>
 </Main>
 <script>
   import { Map } from "@modules/MapContext";
-  console.log(Map.getState());
+  document.addEventListener("astro:page-load", () => {
+    const container = document.querySelector("#canvas-container");
+    if (!container) return;
+    const unhide = () => {
+      container.removeAttribute("hidden");
+      const canvas = container.querySelector("canvas");
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    if (Map.getState().map !== null) return unhide();
+    Map.subscribe(({ map }) => map && unhide());
+  });
 </script>
