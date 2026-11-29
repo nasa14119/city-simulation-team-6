@@ -4,8 +4,11 @@ import roadObjectString from '@modules/ModelFactory/Models/road-straight-half.ob
 import roadMaterialString from '@modules/ModelFactory/Models/road-straight-half.mtl?raw'
 import tileObjectString from '@modules/ModelFactory/Models/tile-low.obj?raw'
 import tileMaterialString from '@modules/ModelFactory/Models/tile-low.mtl?raw'
+import carObjectString from '@modules/ModelFactory/Models/sedan.obj?raw'
+import carMaterialString from '@modules/ModelFactory/Models/sedan.mtl?raw'
 import buildingTexture from '@modules/ModelFactory/Models/Textures/commercial-colormap.png'
 import streetTexture from '@modules/ModelFactory/Models/Textures/road-colormap.png'
+import carTexture from '@modules/ModelFactory/Models/Textures/colormap.png'
 import { type NodeNames } from '@modules/MapContext/Nodes.types'
 //Types to ensure type safety for the object factory
 type Model = {
@@ -14,10 +17,12 @@ type Model = {
   texture?: string,
 }
 
-export const MODELS: Record<NodeNames, Model> = {
+type ModelTypes = NodeNames | "car"
+export const MODELS: Record<ModelTypes, Model> = {
   "building": { obj: buildingObjectString, mtl: buildingMaterialString, texture: buildingTexture.src },
   "street": { obj: roadObjectString, mtl: roadMaterialString, texture: streetTexture.src },
   "empty": { obj: tileObjectString, mtl: tileMaterialString, texture: buildingTexture.src },
+  "car": { obj: carObjectString, mtl: carMaterialString, texture: carTexture.src }
 } satisfies Record<string, Model>;
 
 export type AvailableModels = keyof (typeof MODELS)
