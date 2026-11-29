@@ -53,3 +53,6 @@ class StopLight(Street):
     @property
     def type(self) -> NodeTypes:
         return NodeTypes.STOPLIGHT
+
+    def get_json(self) -> dict:
+        return {**super().get_json(), "state": self.isBlocked, "time": self.time}
