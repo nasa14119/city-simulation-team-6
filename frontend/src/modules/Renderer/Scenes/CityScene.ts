@@ -10,7 +10,7 @@ import { type Map as MapType, type NodeNames } from "@modules/MapContext/Nodes.t
 import { factory } from "@modules/ModelFactory";
 import { type CarEvents } from "@modules/WebSocket/Events";
 import { events_store } from "@modules/WebSocket";
-import type { Car } from "@modules/ModelFactory/models";
+import { CarDirections, type Car } from "@modules/ModelFactory/models";
 import { BUILDING_SCALE, CAR_SCALE, TICK_MS } from "../Constants";
 
 export class CityScene extends BaseScene<CarEvents> {
@@ -77,11 +77,19 @@ export class CityScene extends BaseScene<CarEvents> {
       case "AGENT_MOVE": {
         const { id, position } = message.payload;
         let car: Car | undefined = this.carObjects.get(id);
+        const direction = CarDirections[message.payload.direction]
         if (!car) {
-          car = { object: factory.create("car"), from: position, to: position, progress: 1 };
+          car = { object: factory.create("car"), from: position, to: position, angleFrom: direction, angleTo: direction, progress: 1 };
           this.carObjects.set(id, car);
         }
         else {
+          car.angleFrom = car.angleTo;
+          if (message.payload.direction == "idle") {
+            car.angleTo = car.angleFrom;
+          }
+          else {
+            car.angleTo = direction;
+          }
           car.from = car.to;
           car.to = position;
           car.progress = 1;
@@ -105,10 +113,28 @@ export class CityScene extends BaseScene<CarEvents> {
       this.prepareObject(tile, viewProjectionMatrix);
     }
     this.carObjects.forEach((car) => {
+      //Interpolation for position
       car.progress = Math.max(car.progress - deltaTime / TICK_MS, 0);
       const x = car.to[1] - (car.to[1] - car.from[1]) * car.progress;
       const z = car.to[0] - (car.to[0] - car.from[0]) * car.progress;
+
+      //Interpolation for rotation
+      const dx = car.to[1] - car.from[1];
+      const dz = car.to[0] - car.from[0];
+      if (dx === 0 && dz === 0) {
+
+      }
+      else {
+        car.angleTo = Math.atan2(dx, dz);
+      }
+      let rotationDiff = car.angleFrom - car.angleTo;
+      if (rotationDiff < -Math.PI) rotationDiff += 2 * Math.PI;
+      else if (rotationDiff > Math.PI) rotationDiff -= 2 * Math.PI;
+      const rotationAngle = car.angleTo + rotationDiff * car.progress;
+
+      //Position and rotation defs
       car.object.setPosition(x, 0, z);
+      car.object.transforms.rr.y = rotationAngle;
       this.prepareObject(car.object, viewProjectionMatrix);
     })
   }

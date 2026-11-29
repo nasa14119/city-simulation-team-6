@@ -12,6 +12,7 @@ import carTexture from '@modules/ModelFactory/Models/Textures/colormap.png'
 import { type NodeNames } from '@modules/MapContext/Nodes.types'
 import type { Object3DProgram } from '@modules/Libs/Objects'
 import type { Color, VecXYZ } from '@modules/Libs/Types'
+import type { possible_directions } from '@modules/WebSocket/Events'
 //Types to ensure type safety for the object factory
 type Model = {
   obj: string,
@@ -32,7 +33,16 @@ export type Car = {
   object: Object3DProgram,
   from: [number, number],
   to: [number, number],
+  angleFrom: number,
+  angleTo: number,
   progress: number,
 }
 
+export const CarDirections: Record<possible_directions, number> = {
+  "down": 0,
+  "left": -Math.PI / 2,
+  "right": Math.PI / 2,
+  "up": Math.PI,
+  "idle": 0
+}
 export type AvailableModels = keyof (typeof MODELS)
