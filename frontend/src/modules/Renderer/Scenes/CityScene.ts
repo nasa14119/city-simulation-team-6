@@ -8,12 +8,15 @@ import vertexShader from "@modules/Renderer/Shaders/vs_phong.glsl?raw";
 import { Map as MapStorage } from "@modules/MapContext";
 import { type Map as MapType, type NodeNames } from "@modules/MapContext/Nodes.types";
 import { factory } from "@modules/ModelFactory";
+import { type CarEvents } from "@modules/WebSocket/Events";
+import { events_store } from "@modules/WebSocket";
 
-export class CityScene<T> extends BaseScene<T> {
+export class CityScene extends BaseScene<CarEvents> {
   protected light: Light3D;
   protected camera: Camera3D;
   protected map: MapType;
   protected mapObjects: Object3DProgram[] = [];
+  protected carObjects: Map<string, Object3DProgram> = new Map();
   constructor(gl: WebGL2RenderingContext) {
     const shaders = {
       vs: vertexShader,
@@ -34,6 +37,13 @@ export class CityScene<T> extends BaseScene<T> {
       this.map = map;
       if (map) this.makeMap(map);
     });
+
+    events_store.subscribe((state, prev) => {
+      if (state.message === prev.message) return;
+      const msg = state.message;
+
+      if (msg?.event === "AGENT_MOVE" || msg?.event === "AGENT_DESTINATION") this.queue.push(msg as CarEvents)
+    })
   }
 
   makeMap(map: MapType): void {
@@ -51,8 +61,26 @@ export class CityScene<T> extends BaseScene<T> {
     )
   }
 
-  apply(message: T) {
+  apply(message: CarEvents) {
+    switch (message.event) {
+      case "AGENT_MOVE": {
+        const { id, position } = message.payload;
+        let car = this.carObjects.get(id);
+        if (!car) {
+          car = factory.create("car");
+          this.carObjects.set(id, car);
+        }
 
+        car.setPosition(position[1], 0.05, position[0])
+        car.transforms.s = { x: 0.3, y: 0.3, z: 0.3 };
+        return;
+      }
+
+      case "AGENT_DESTINATION":
+        this.carObjects.delete(message.payload.id);
+        break;
+
+    }
   }
 
   render() {
@@ -61,5 +89,9 @@ export class CityScene<T> extends BaseScene<T> {
     for (let tile of this.mapObjects) {
       this.prepareObject(tile, viewProjectionMatrix);
     }
+
+    this.carObjects.forEach((car) => {
+      this.prepareObject(car, viewProjectionMatrix);
+    })
   }
 }

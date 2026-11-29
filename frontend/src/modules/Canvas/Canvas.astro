@@ -11,12 +11,10 @@
     if (!gl) {
       throw new Error("Browser does not support webgl2");
     }
-    type event = { event: string; payload: unknown };
-    const scene = new CityScene<event>(gl);
+    const scene = new CityScene(gl);
     scene.draw(0);
   }
   document.addEventListener("astro:page-load", main);
-  document.addEventListener("astro:after-swap", main);
 </script>
 <style>
   canvas {
