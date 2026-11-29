@@ -5,5 +5,9 @@ import Canvas from "@modules/Canvas/Canvas.astro";
 
 <Main>
   <h1>Simulation</h1>
-  <Canvas></Canvas>
+  <Canvas />
 </Main>
+<script>
+  import { Map } from "@modules/MapContext";
+  console.log(Map.getState());
+</script>

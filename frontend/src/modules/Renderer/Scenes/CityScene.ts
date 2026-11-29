@@ -26,9 +26,7 @@ export class CityScene<T> extends BaseScene<T> {
     this.testCubeProgram = new Object3DProgram(gl, this.program, testCube, [0.5, 0.2, 0.3, 1])
   }
 
-  apply(message: T) {
-    console.log(message);
-  }
+  apply(message: T) {}
 
   render() {
     const viewProjectionMatrix = this.onFrameRender();
