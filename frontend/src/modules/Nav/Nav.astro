@@ -4,7 +4,7 @@ import LinkSimulation from "./LinkSimulation.astro";
 const isSimulation = Astro.url.pathname.startsWith("/simulation");
 ---
 
-<nav class="glass-bg" transition:persist="main-nav" id="nav" data-open="idle">
+<nav class="glass-bg" transition:persist="main-nav" id="nav">
   <ul>
     <LinkItem>
       <a href="/">Home</a>
@@ -19,9 +19,14 @@ const isSimulation = Astro.url.pathname.startsWith("/simulation");
   @reference "@styles";
   nav {
     interpolate-size: allow-keywords;
-    margin-inline: auto;
     width: 50%;
+    margin-inline: auto;
     @apply sticky rounded-full mb-2 top-2 z-50;
+  }
+  @media (max-width: 780px) {
+    nav {
+      width: fit-content;
+    }
   }
   ul {
     @apply font-headings font-light flex justify-center gap-x-2 items-center py-[1lvh] p-10;

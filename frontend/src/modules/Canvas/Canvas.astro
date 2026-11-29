@@ -1,19 +1,22 @@
 <canvas id="simulation-canvas"></canvas>
 <script>
   import { CityScene } from "@modules/Renderer/Scenes/CityScene.js";
+  function main() {
+    const canvas = document.querySelector("canvas");
+    if (!canvas) {
+      throw new Error("Canvas not found");
+    }
 
-  const canvas = document.querySelector("canvas");
-  if (!canvas) {
-    throw new Error("Canvas not found");
+    const gl = canvas.getContext("webgl2");
+    if (!gl) {
+      throw new Error("Browser does not support webgl2");
+    }
+    type event = { event: string; payload: unknown };
+    const scene = new CityScene<event>(gl);
+    scene.draw(0);
   }
-
-  const gl = canvas.getContext("webgl2");
-  if (!gl) {
-    throw new Error("Browser does not support webgl2");
-  }
-  type event = { event: string; payload: unknown };
-  const scene = new CityScene<event>(gl);
-  scene.draw(0);
+  document.addEventListener("astro:page-load", main);
+  document.addEventListener("astro:after-swap", main);
 </script>
 <style>
   canvas {

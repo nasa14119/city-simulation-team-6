@@ -1,17 +1,20 @@
 ---
+import Loader from "@modules/Loader.astro";
 import Main from "../layouts/Main.astro";
 import Canvas from "@modules/Canvas/Canvas.astro";
 ---
 
 <Main>
-  <h1>Simulation</h1>
   <div id="canvas-container" hidden>
     <Canvas />
+  </div>
+  <div class="-z-50 fixed inset-0 grid place-content-center">
+    <Loader />
   </div>
 </Main>
 <script>
   import { Map } from "@modules/MapContext";
-  document.addEventListener("astro:page-load", () => {
+  const mapDefinition = () => {
     const container = document.querySelector("#canvas-container");
     if (!container) return;
     const unhide = () => {
@@ -21,7 +24,10 @@ import Canvas from "@modules/Canvas/Canvas.astro";
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
     };
-    if (Map.getState().map !== null) return unhide();
-    Map.subscribe(({ map }) => map && unhide());
-  });
+    if (Map.getState().map === null)
+      return Map.subscribe(({ map }) => map && unhide());
+    unhide();
+  };
+  document.addEventListener("astro:page-load", mapDefinition);
+  document.addEventListener("astro:before-swap", mapDefinition);
 </script>
