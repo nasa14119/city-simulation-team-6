@@ -10,6 +10,8 @@ import buildingTexture from '@modules/ModelFactory/Models/Textures/commercial-co
 import streetTexture from '@modules/ModelFactory/Models/Textures/road-colormap.png'
 import carTexture from '@modules/ModelFactory/Models/Textures/colormap.png'
 import { type NodeNames } from '@modules/MapContext/Nodes.types'
+import type { Object3DProgram } from '@modules/Libs/Objects'
+import type { VecXYZ } from '@modules/Libs/Types'
 //Types to ensure type safety for the object factory
 type Model = {
   obj: string,
@@ -24,5 +26,12 @@ export const MODELS: Record<ModelTypes, Model> = {
   "empty": { obj: tileObjectString, mtl: tileMaterialString, texture: buildingTexture.src },
   "car": { obj: carObjectString, mtl: carMaterialString, texture: carTexture.src }
 } satisfies Record<string, Model>;
+
+export type Car = {
+  object: Object3DProgram,
+  from: [number, number],
+  to: [number, number],
+  progress: number,
+}
 
 export type AvailableModels = keyof (typeof MODELS)

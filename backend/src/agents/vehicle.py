@@ -18,9 +18,9 @@ class Vehicle(AgentBase):
         self.street.enter(self)
         self.orientation = direction
         self.path.pop()
+        move_producer.send({"id": self.id, "position": [*self.position]})
         if not self.path:
             destination_producer.send(self)
-        move_producer.send({"id": self.id, "position": [*self.position]})
 
     def despawn(self):
         self.street.leave(self)

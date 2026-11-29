@@ -35,7 +35,7 @@ class SpawnManagment(EventListener):
     def notify(self, payload):
         payload.despawn()
         self.manager.agents = [
-            *[a for a in self.manager.agents if not payload],
+            *[a for a in self.manager.agents if a.id != payload.id],
             self.new_agent(),
         ]
 
