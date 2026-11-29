@@ -137,7 +137,7 @@ export class ObjLoader {
           // Ignore the first part (the keyword),
           // remove any empty elements and convert them into a number
           partInfo = parts.slice(1).filter(v => v != '').map(Number);
-          objData.vertices.push(partInfo);
+          objData.vertices.push(partInfo.slice(0, 3));
           break;
         case 'vn':
           partInfo = parts.slice(1).filter(vn => vn != '').map(Number);

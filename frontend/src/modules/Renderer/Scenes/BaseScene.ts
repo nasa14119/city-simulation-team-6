@@ -2,8 +2,6 @@ import * as twgl from "twgl.js";
 import type { ShaderSource } from "@modules/Libs/Types";
 import { Object3DProgram, Light3D, Camera3D } from "@modules/Libs/Objects";
 import { M4, type Vec3, type Mat4 } from "@modules/Libs/Transformations/3d-lib.js";
-import { SmartWs } from "@modules/WebSocket/helper.js";
-import { env } from "@modules/config";
 
 export abstract class BaseScene<T> {
   protected readonly gl: WebGL2RenderingContext;
@@ -12,7 +10,6 @@ export abstract class BaseScene<T> {
   protected abstract camera: Camera3D;
   private oldTime: number = 0;
   protected queue: T[] = [];
-  protected ws: SmartWs<T>;
 
   constructor(gl: WebGL2RenderingContext, shaders: ShaderSource) {
     this.gl = gl;
@@ -20,13 +17,6 @@ export abstract class BaseScene<T> {
     gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
     const { vs, fs } = shaders;
     this.program = twgl.createProgramInfo(gl, [vs, fs]);
-    this.ws = new SmartWs<T>({
-      url: `${env.BASE_WS}/ws`,
-      onChangeConnection: (connected) => {
-        console.log(`Connection state: ${connected ? "Up" : "Down"}`);
-      },
-      onMessage: (message) => this.queue.push(message),
-    });
   }
 
   protected abstract render(deltaTime: number): void;

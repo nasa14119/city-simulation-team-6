@@ -14,5 +14,5 @@ type Empty = {
 };
 
 export type Node = Street | Building | Empty;
-
+export type NodeNames = Node["type"];
 export type Map = Node[][] | null;

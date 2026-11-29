@@ -4,17 +4,17 @@ import roadObjectString from '@modules/ModelFactory/Models/road-straight-half.ob
 import roadMaterialString from '@modules/ModelFactory/Models/road-straight-half.mtl?raw'
 import tileObjectString from '@modules/ModelFactory/Models/tile-low.obj?raw'
 import tileMaterialString from '@modules/ModelFactory/Models/tile-low.mtl?raw'
-
+import { type NodeNames } from '@modules/MapContext/Nodes.types'
 //Types to ensure type safety for the object factory
 type Model = {
   obj: string,
   mtl?: string | null,
 }
 
-export const MODELS: Record<string, Model> = {
-  "BUILDING": { obj: buildingObjectString, mtl: buildingMaterialString },
-  "STREET": { obj: roadObjectString, mtl: roadMaterialString },
-  "SIDEWALK": { obj: tileObjectString, mtl: tileMaterialString },
+export const MODELS: Record<NodeNames, Model> = {
+  "building": { obj: buildingObjectString, mtl: buildingMaterialString },
+  "street": { obj: roadObjectString, mtl: roadMaterialString },
+  "empty": { obj: tileObjectString, mtl: tileMaterialString },
 } satisfies Record<string, Model>;
 
 export type AvailableModels = keyof (typeof MODELS)
