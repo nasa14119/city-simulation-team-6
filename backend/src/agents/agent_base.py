@@ -66,13 +66,13 @@ class AgentBase(ABC):
         g_score: dict["Street", int],
     ):
         node = end
-        path = [came_from[node]]
+        path = []
         cost = 0
         while node != start:
-            temp = came_from[node]
+            prev, direction = came_from[node]
             cost += g_score.get(node, 0)
-            node = temp[0]
-            path.append(temp)
+            path.append((node, direction))
+            node = prev
         return path, cost
 
     def astar(self, start: "Street", goal: "Street"):
