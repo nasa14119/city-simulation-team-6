@@ -9,7 +9,7 @@ type Context = {
   change: () => void;
 };
 const useContext = create<Context>()((set) => ({
-  state: true,
+  state: false,
   change: () => set(({ state }) => ({ state: !state })),
   close: () => set({ state: false }),
   open: () => set({ state: true }),
