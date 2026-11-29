@@ -1,0 +1,18 @@
+---
+import { ChangeMode } from "@modules/MapMode";
+import styles from "./styles.module.css";
+---
+
+<ChangeMode client:idle className={`btn ${styles["item"]}`}>
+  Heat Map
+</ChangeMode>
+<style>
+  @reference "@styles";
+  .btn {
+    transition: ease 250ms color;
+    @apply border-2 border-forground rounded-full px-1 py-0.5;
+  }
+  *[data-state="true"] {
+    @apply text-red-400 border-red-400 font-bold;
+  }
+</style>

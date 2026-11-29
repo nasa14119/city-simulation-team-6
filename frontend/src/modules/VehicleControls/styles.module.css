@@ -1,6 +1,5 @@
 :root {
   --duration: 250ms;
-  --fade-duration: 200ms;
   --width-box: 7.5rem;
 }
 .container {
@@ -62,21 +61,4 @@
 }
 .container[data-animation="fade"] > * {
   display: none;
-}
-
-@keyframes came-down {
-  from {
-    transform: translateY(10px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-.item {
-  opacity: 0;
-  width: var(--width-box);
-  animation: came-down var(--fade-duration) forwards ease-out;
-  animation-delay: var(--duration);
 }

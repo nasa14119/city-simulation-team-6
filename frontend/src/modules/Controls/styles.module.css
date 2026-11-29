@@ -1,0 +1,16 @@
+@keyframes came-down {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.item {
+  opacity: 0;
+  width: var(--width-box);
+  animation: came-down var(--fade-duration) forwards ease-out;
+  animation-delay: var(--duration);
+}

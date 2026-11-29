@@ -1,5 +1,13 @@
 ---
+import ChangeHeat from "./ChangeHeat.astro";
 import { VehicleControls } from "@modules/VehicleControls";
+import styles from "./styles.module.css";
 ---
 
-<VehicleControls client:idle />
+<VehicleControls client:idle className={styles["item"]} />
+<ChangeHeat />
+<style>
+  :root {
+    --fade-duration: 500ms;
+  }
+</style>
