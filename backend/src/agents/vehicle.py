@@ -8,7 +8,7 @@ destination_producer = MakeEventProducer(Events.AGENT_DESTINATION)
 
 class Vehicle(AgentBase):
     def step(self):
-        if not self.path:
+        if self.street == self.goal or not self.path:
             return
         next_node, direction = self.path[-1]
         if not next_node.canTransit():
@@ -21,6 +21,7 @@ class Vehicle(AgentBase):
         move_producer.send({"id": self.id, "position": [*self.position]})
         if not self.path:
             destination_producer.send(self)
+            self.position = self.goal.cors
 
     def despawn(self):
         self.street.leave(self)

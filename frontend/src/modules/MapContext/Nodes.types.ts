@@ -3,6 +3,10 @@ type Street = {
   weight: number;
 };
 
+type StopLight = {
+  type: "stopLight";
+};
+
 type Building = {
   type: "building";
   height: number;
@@ -13,6 +17,6 @@ type Empty = {
   type: "empty";
 };
 
-export type Node = Street | Building | Empty;
+export type Node = Street | Building | Empty | StopLight;
 export type NodeNames = Node["type"];
 export type Map = Node[][] | null;
