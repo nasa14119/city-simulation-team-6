@@ -2,4 +2,18 @@
 import Main from "../layouts/Main.astro";
 ---
 
-<Main />
+<Main>
+  <main>
+    <h1>City</h1>
+    <h1>Simulation</h1>
+  </main>
+</Main>
+<style>
+  @reference "@styles/global.css";
+  h1 {
+    @apply font-bold text-[20dvh];
+  }
+  main {
+    @apply h-full flex justify-center flex-col;
+  }
+</style>

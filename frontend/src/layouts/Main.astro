@@ -20,7 +20,9 @@ const { title = "City Simulation" } = Astro.props;
     <title>{title}</title>
   </head>
   <body>
-    <Nav />
-    <slot />
+    <div class="grid grid-cols-1 grid-rows-[auto_1fr] min-h-dvh">
+      <Nav />
+      <slot />
+    </div>
   </body>
 </html>
