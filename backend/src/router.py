@@ -5,12 +5,14 @@ from fastapi import FastAPI, WebSocket
 
 from config import CONFIG
 from connection import Connection
+from connection_agents import Connection as VehicleConnection
 
 if TYPE_CHECKING:
-    from src.graph import Graph
+    from graph import Graph
+    from manager import Manager
 
 
-def server(graph_api: "Graph"):
+def server(graph_api: "Graph", model: "Manager"):
     app = FastAPI()
 
     @app.get("/")
@@ -25,6 +27,12 @@ def server(graph_api: "Graph"):
     async def webSocket(websocket: WebSocket):
         await websocket.accept()
         con = Connection(websocket, graph_api)
+        await con.listen()
+
+    @app.websocket("/ws/vehicles")
+    async def vehicles(websocket: WebSocket):
+        await websocket.accept()
+        con = VehicleConnection(websocket, model)
         await con.listen()
 
     conf = uvicorn.Config(app, host="0.0.0.0", port=CONFIG["PORT"], log_level="info")

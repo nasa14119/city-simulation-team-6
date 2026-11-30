@@ -54,7 +54,7 @@ class Connection(Observer):
         if event in [Events.MAP_UPDATE, Events.AGENT_MOVE]:
             dump = jsonable_encoder({"event": event, "payload": payload})
             self.events.put_nowait(dump)
-        if event == Events.AGENT_DESTINATION:
+        if event == Events.AGENT_DESPAWN:
             self.events.put_nowait(
                 {"event": event.value, "payload": {"id": str(payload.id)}}
             )
