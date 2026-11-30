@@ -4,6 +4,7 @@ from .agent_base import AgentBase
 
 move_producer = MakeEventProducer(Events.AGENT_MOVE)
 destination_producer = MakeEventProducer(Events.AGENT_DESTINATION)
+despawn_producer = MakeEventProducer(Events.AGENT_DESPAWN)
 
 
 class Vehicle(AgentBase):
@@ -17,7 +18,8 @@ class Vehicle(AgentBase):
         self.position = next_node.cors
         self.street.enter(self)
         self.orientation = direction
-        self.path.pop()
+        if self.path:
+            self.path.pop()
         move_producer.send(
             {
                 "id": self.id,
@@ -31,6 +33,7 @@ class Vehicle(AgentBase):
 
     def despawn(self):
         self.street.leave(self)
+        despawn_producer.send(self)
 
     def recalc(self):
         self.start = self.street

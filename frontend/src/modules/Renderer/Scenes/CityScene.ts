@@ -15,7 +15,7 @@ export class CityScene extends BaseScene<CarEvents> {
   protected camera: Camera3D;
   protected map: MapType;
   protected mapObjects: Object3DProgram[] = [];
-  protected lightObjects: Object3DProgram[] = []; 
+  protected lightObjects: Object3DProgram[] = [];
   protected carObjects: Map<string, Car> = new Map();
   constructor(gl: WebGL2RenderingContext) {
     const shaders = {
@@ -41,18 +41,22 @@ export class CityScene extends BaseScene<CarEvents> {
     events_store.subscribe((state, prev) => {
       if (state.message === prev.message) return;
       const msg = state.message;
-
-      if (msg?.event === "AGENT_MOVE" || msg?.event === "AGENT_DESTINATION") this.queue.push(msg as CarEvents)
-    })
+      if (msg?.event === "AGENT_MOVE" || msg?.event === "AGENT_DESPAWN")
+        this.queue.push(msg as CarEvents);
+    });
   }
 
-  spawnLightWithPosition(rows : number, cols : number, row: number, col: number, isGreen: boolean) : Object3DProgram{
-
-  }
+  spawnLightWithPosition(
+    rows: number,
+    cols: number,
+    row: number,
+    col: number,
+    isGreen: boolean,
+  ): Object3DProgram {}
 
   makeMap(map: MapType): void {
-    if (!map) return
-    this.mapObjects = []
+    if (!map) return;
+    this.mapObjects = [];
     map.forEach((row, z) =>
       row.forEach((node, x) => {
         let tile = factory.create(node.type);
@@ -70,14 +74,14 @@ export class CityScene extends BaseScene<CarEvents> {
           }
 
           case "stopLight": {
-            const newLight = factory.create("stopLightObj")
-            this.lightObjects.push(newLight); 
-            newLight.setPosition(x, 0, z); 
+            const newLight = factory.create("stopLightObj");
+            this.lightObjects.push(newLight);
+            newLight.setPosition(x, 0, z);
           }
         }
         this.mapObjects.push(tile);
-      })
-    )
+      }),
+    );
   }
 
   apply(message: CarEvents) {
@@ -85,17 +89,22 @@ export class CityScene extends BaseScene<CarEvents> {
       case "AGENT_MOVE": {
         const { id, position } = message.payload;
         let car: Car | undefined = this.carObjects.get(id);
-        const direction = CarDirections[message.payload.direction]
+        const direction = CarDirections[message.payload.direction];
         if (!car) {
-          car = { object: factory.create("car"), from: position, to: position, angleFrom: direction, angleTo: direction, progress: 1 };
+          car = {
+            object: factory.create("car"),
+            from: position,
+            to: position,
+            angleFrom: direction,
+            angleTo: direction,
+            progress: 1,
+          };
           this.carObjects.set(id, car);
-        }
-        else {
+        } else {
           car.angleFrom = car.angleTo;
           if (message.payload.direction == "idle") {
             car.angleTo = car.angleFrom;
-          }
-          else {
+          } else {
             car.angleTo = direction;
           }
           car.from = car.to;
@@ -107,10 +116,9 @@ export class CityScene extends BaseScene<CarEvents> {
         return;
       }
 
-      case "AGENT_DESTINATION":
+      case "AGENT_DESPAWN":
         this.carObjects.delete(message.payload.id);
         break;
-
     }
   }
 
@@ -121,8 +129,8 @@ export class CityScene extends BaseScene<CarEvents> {
       this.prepareObject(tile, viewProjectionMatrix);
     }
 
-    for(let light of this.lightObjects){
-      this.prepareObject(light, viewProjectionMatrix); 
+    for (let light of this.lightObjects) {
+      this.prepareObject(light, viewProjectionMatrix);
     }
     this.carObjects.forEach((car) => {
       //Interpolation for position
@@ -134,9 +142,7 @@ export class CityScene extends BaseScene<CarEvents> {
       const dx = car.to[1] - car.from[1];
       const dz = car.to[0] - car.from[0];
       if (dx === 0 && dz === 0) {
-
-      }
-      else {
+      } else {
         car.angleTo = Math.atan2(dx, dz);
       }
       let rotationDiff = car.angleFrom - car.angleTo;
@@ -148,6 +154,6 @@ export class CityScene extends BaseScene<CarEvents> {
       car.object.setPosition(x, 0, z);
       car.object.transforms.rr.y = rotationAngle;
       this.prepareObject(car.object, viewProjectionMatrix);
-    })
+    });
   }
 }

@@ -1,4 +1,4 @@
-from asyncio import Queue, TaskGroup, get_running_loop
+from asyncio import Queue, TaskGroup
 from json import JSONDecodeError
 from typing import TYPE_CHECKING
 
@@ -18,7 +18,6 @@ class Connection(Observer):
         manager.attachObserver(self)
         self.graph_api = graph_api
         self.events = Queue()
-        self.loop = get_running_loop()
 
     async def send_map(self):
         payload = self.graph_api.get_json()
@@ -55,7 +54,7 @@ class Connection(Observer):
         if event in [Events.MAP_UPDATE, Events.AGENT_MOVE]:
             dump = jsonable_encoder({"event": event, "payload": payload})
             self.events.put_nowait(dump)
-        if event == Events.AGENT_DESTINATION:
+        if event == Events.AGENT_DESPAWN:
             self.events.put_nowait(
                 {"event": event.value, "payload": {"id": str(payload.id)}}
             )
