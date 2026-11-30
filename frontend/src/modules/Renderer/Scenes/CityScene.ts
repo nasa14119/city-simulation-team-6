@@ -135,7 +135,8 @@ export class CityScene extends BaseScene<CarEvents> {
     else{
       lightColor.color = [255, 0, 0, 1]; 
     }
-    lightColor.setPosition(px, 0, pz); 
+    lightColor.setPosition(px, 0.3, pz); 
+    lightColor.transforms.s = {x: 0.2, y: 10, z: 0.2}
     this.lightObjects.push(lightColor); 
     newLight.transforms.rr.y = Math.atan2(x - px, z - pz) - Math.PI; 
   }
