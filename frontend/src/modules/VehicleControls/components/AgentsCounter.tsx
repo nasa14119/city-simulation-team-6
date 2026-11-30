@@ -1,3 +1,6 @@
+import { useVehicleCounter } from "./Body";
+
 export function VehicleCounter() {
-  return <span>00</span>;
+  const count = useVehicleCounter();
+  return <span>{count}</span>;
 }

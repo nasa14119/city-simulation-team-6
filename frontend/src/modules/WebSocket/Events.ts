@@ -1,5 +1,7 @@
 export const EVENTS = {
   MAP_UPDATE: "MAP_UPDATE",
+  AGENT_ADD: "add",
+  AGENT_REMOVE: "remove",
 } as const;
 
 export type possible_directions = "up" | "left" | "down" | "right" | "idle";

@@ -99,14 +99,14 @@ export function createWsConnection<T>({ key, url }: Props) {
     persist(
       (set, get) => ({
         isConnected: false,
-        message: get()?.message ?? null,
+        message: get()?.message,
         setMessage: (mss) => set({ message: mss }),
         send: null,
       }),
       {
         name: key,
         storage: createJSONStorage(() => window.localStorage),
-        partialize: ({ message }) => message,
+        partialize: ({ message }) => ({ message }),
       },
     ),
   );

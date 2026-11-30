@@ -30,22 +30,27 @@ class Connection(EventListener):
             event = await self.events.get()
             await self.ws.send_json(event)
 
+    async def init(self):
+        self.events.put_nowait(jsonable_encoder({"vehicles": self.model.vehicle_count}))
+
     async def recive(self):
         while True:
             try:
                 data = await self.ws.receive_json()
-                if not isinstance(data["count"], int):
+                if not isinstance(data["payload"]["count"], int):
                     continue
-                match data["event"]:
+                count = data["payload"]["count"]
+                match data["message"]:
                     case Changes.ADD.value:
-                        self.model.enqueue((Changes.ADD, data["count"]))
+                        self.model.enqueue((Changes.ADD, count))
                     case Changes.REMOVE.value:
-                        self.model.enqueue((Changes.REMOVE, data["count"]))
+                        self.model.enqueue((Changes.REMOVE, count))
             except (JSONDecodeError, KeyError):
                 pass
 
     async def listen(self):
         try:
+            await self.init()
             async with TaskGroup() as tg:
                 tg.create_task(self.send())
                 tg.create_task(self.recive())

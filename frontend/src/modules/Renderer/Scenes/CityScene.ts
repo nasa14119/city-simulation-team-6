@@ -107,7 +107,6 @@ export class CityScene extends BaseScene<CarEvents> {
       }
 
       case "AGENT_DESPAWN":
-        console.log(message);
         this.carObjects.delete(message.payload.id);
         break;
     }
