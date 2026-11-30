@@ -49,6 +49,7 @@ class AgentBase(ABC):
         self.start = cast("Street", self.graph[start]) if start else None
         self.building_api = intance.buildings
         self.id = uuid4()
+        self.stopFor = 0
         self.define_rute()
 
     @staticmethod

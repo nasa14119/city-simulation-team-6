@@ -61,17 +61,17 @@ export const useVehicleCounter = () => {
 export const useAddVehicleFn = () => {
   const { store } = useWsContext();
   const sender = useStore(store, (s) => s.send);
-  return () => {
+  return (count = 1) => {
     if (sender === null) return;
-    sender(EVENTS.AGENT_ADD, { count: 1 });
+    sender(EVENTS.AGENT_ADD, { count });
   };
 };
 
 export const useRemoveVehicleFn = () => {
   const { store } = useWsContext();
   const sender = useStore(store, (s) => s.send);
-  return () => {
+  return (count = 1) => {
     if (sender === null) return;
-    sender(EVENTS.AGENT_REMOVE, { count: 1 });
+    sender(EVENTS.AGENT_REMOVE, { count });
   };
 };

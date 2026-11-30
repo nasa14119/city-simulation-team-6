@@ -46,7 +46,8 @@ export class CityScene extends BaseScene<CarEvents> {
     try {
       const res = await fetch(`${env.BASE_BACKEND}/agents`);
       const json: CarMoveEvent[] = await res.json();
-      const agents = json.map<[string, Car]>(({ direction, id, position }) => {
+      this.carObjects.clear();
+      json.forEach(({ direction, id, position }) => {
         const car = {
           object: factory.create("car"),
           from: position,
@@ -56,10 +57,8 @@ export class CityScene extends BaseScene<CarEvents> {
           progress: 1,
         };
         car.object.transforms.s = { x: CAR_SCALE, y: CAR_SCALE, z: CAR_SCALE };
-
-        return [id, car];
+        this.carObjects.set(id, car);
       });
-      this.carObjects = new Map(agents);
     } catch {
       console.log("You don't have latest agents, check your env");
     }
@@ -73,7 +72,7 @@ export class CityScene extends BaseScene<CarEvents> {
   }
   makeMap(map: NonNullable<MapType>): void {
     const new_map: Object3DProgram[] = [];
-    this.lightObjects = []
+    this.lightObjects = [];
     map.forEach((row, z) =>
       row.forEach((node, x) => {
         let tile = factory.create(node.type);
@@ -101,44 +100,48 @@ export class CityScene extends BaseScene<CarEvents> {
     );
     this.mapObjects = new_map;
   }
-  setTraffic(map: MapType, z: number, x: number, newLight: Object3DProgram, lightGreen: boolean){
-    if(!map) return 
-    let spot: [number, number] | null = null; 
-    let outside: [number, number] | null = null; 
-    const rows = map.length; 
-    const cols = map[0].length; 
-    const isBounds = (r: number, c: number) => r >= 0 && r < rows && c >= 0 && c < cols; 
-    const possibleMoves = [[1, 0], [0, 1], [-1, 0], [0, -1]]; 
-    for(let [dz, dx] of possibleMoves){
-      const nz = z + dz; 
-      const nx = x + dx;  
+  setTraffic(map: MapType, z: number, x: number, newLight: Object3DProgram, lightGreen: boolean) {
+    if (!map) return;
+    let spot: [number, number] | null = null;
+    let outside: [number, number] | null = null;
+    const rows = map.length;
+    const cols = map[0].length;
+    const isBounds = (r: number, c: number) => r >= 0 && r < rows && c >= 0 && c < cols;
+    const possibleMoves = [
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+      [0, -1],
+    ];
+    for (let [dz, dx] of possibleMoves) {
+      const nz = z + dz;
+      const nx = x + dx;
 
-      if(!isBounds(nz, nx)){
-        outside ??= [nz, nx]; 
-        continue; 
+      if (!isBounds(nz, nx)) {
+        outside ??= [nz, nx];
+        continue;
       }
-      const cellType = map[nz][nx].type; 
-      if(cellType === "empty" || cellType === "building"){
-        spot = [nz, nx]; 
-        break; 
+      const cellType = map[nz][nx].type;
+      if (cellType === "empty" || cellType === "building") {
+        spot = [nz, nx];
+        break;
       }
     }
 
-    const target = spot ?? outside; 
-    if(!target) return; 
-    const [pz, px] = target; 
-    newLight.setPosition(px, 0, pz); 
-    const lightColor = factory.create("empty"); 
-    if(lightGreen){
-      lightColor.color = [0, 255, 0, 1]; 
+    const target = spot ?? outside;
+    if (!target) return;
+    const [pz, px] = target;
+    newLight.setPosition(px, 0, pz);
+    const lightColor = factory.create("empty");
+    if (lightGreen) {
+      lightColor.color = [0, 255, 0, 1];
+    } else {
+      lightColor.color = [255, 0, 0, 1];
     }
-    else{
-      lightColor.color = [255, 0, 0, 1]; 
-    }
-    lightColor.setPosition(px, 0.3, pz); 
-    lightColor.transforms.s = {x: 0.2, y: 10, z: 0.2}
-    this.lightObjects.push(lightColor); 
-    newLight.transforms.rr.y = Math.atan2(x - px, z - pz) - Math.PI; 
+    lightColor.setPosition(px, 0.3, pz);
+    lightColor.transforms.s = { x: 0.2, y: 10, z: 0.2 };
+    this.lightObjects.push(lightColor);
+    newLight.transforms.rr.y = Math.atan2(x - px, z - pz) - Math.PI;
   }
 
   apply(message: CarEvents) {

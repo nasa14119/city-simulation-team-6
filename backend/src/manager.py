@@ -45,8 +45,7 @@ class SpawnManagment(EventListener):
                 self.vehicles.append(self.new_agent())
                 self.manager.agents.append(self.vehicles[-1])
 
-    def notify(self, payload):
-        payload.despawn()
+    def notify(self, payload: "AgentBase"):
         vehicle = self.new_agent()
         with agents_lock:
             self.manager.agents = [
@@ -54,6 +53,7 @@ class SpawnManagment(EventListener):
                 *[a for a in self.manager.agents if a != payload],
             ]
             self.vehicles = [vehicle, *[v for v in self.vehicles if v != payload]]
+        payload.despawn()
 
 
 agents_change_produce = MakeEventProducer(Events.AGENT_COUNT_UPDATE)
