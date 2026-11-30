@@ -1,12 +1,9 @@
-import * as twgl from "twgl.js";
-import { type Color } from "@modules/Libs/Types";
 import { Object3DProgram, Light3D, Camera3D } from "@modules/Libs/Objects";
-import { M4, type Vec3, type Mat4 } from "@modules/Libs/Transformations/3d-lib.js";
 import { BaseScene } from "@modules/Renderer/Scenes/BaseScene.js";
 import fragmentShader from "@modules/Renderer/Shaders/fs_phong.glsl?raw";
 import vertexShader from "@modules/Renderer/Shaders/vs_phong.glsl?raw";
 import { Map as MapStorage } from "@modules/MapContext";
-import { type Map as MapType, type NodeNames } from "@modules/MapContext/Nodes.types";
+import { type Map as MapType } from "@modules/MapContext/Nodes.types";
 import { factory } from "@modules/ModelFactory";
 import { type CarEvents } from "@modules/WebSocket/Events";
 import { events_store } from "@modules/WebSocket";
@@ -18,6 +15,7 @@ export class CityScene extends BaseScene<CarEvents> {
   protected camera: Camera3D;
   protected map: MapType;
   protected mapObjects: Object3DProgram[] = [];
+  protected lightObjects: Map<string, Object3DProgram> = new Map(); 
   protected carObjects: Map<string, Car> = new Map();
   constructor(gl: WebGL2RenderingContext) {
     const shaders = {
@@ -65,6 +63,10 @@ export class CityScene extends BaseScene<CarEvents> {
             tile.transforms.s.x = BUILDING_SCALE;
             tile.transforms.s.z = BUILDING_SCALE;
             break;
+          }
+
+          case "stopLight": {
+            //Todo add street light object to map with factory
           }
         }
         this.mapObjects.push(tile);
