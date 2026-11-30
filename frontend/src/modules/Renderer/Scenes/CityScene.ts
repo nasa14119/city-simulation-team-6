@@ -42,33 +42,6 @@ export class CityScene extends BaseScene<CarEvents> {
         this.queue.push(msg as CarEvents);
     });
   }
-  setTraffic(map: MapType, z: number, x: number, newLight: Object3DProgram) {
-    if (!map) return;
-
-    if (checkLimit(z, map.length)) {
-      newLight.setPosition(x, 0, z - 1);
-      return;
-    }
-    if (checkLimit(x, map[0].length)) {
-      newLight.setPosition(x + 1, 0, z);
-      return;
-    }
-    if (map[z + 1][x].type === "stopLight") {
-      newLight.setPosition(x, 0, z - 1);
-      return;
-    } else if (map[z + 1][x].type === "building" || map[z + 1][x].type === "empty") {
-      newLight.setPosition(x, 0, z + 1);
-      return;
-    }
-
-    if (map[z][x + 1].type === "stopLight") {
-      newLight.setPosition(x - 1, 0, z);
-      return;
-    } else if (map[z][x + 1].type === "building" || map[z + 1][x].type === "empty") {
-      newLight.setPosition(x + 1, 0, z);
-      return;
-    }
-  }
   async initAgents() {
     try {
       const res = await fetch(`${env.BASE_BACKEND}/agents`);
@@ -98,14 +71,6 @@ export class CityScene extends BaseScene<CarEvents> {
       if (map) this.makeMap(map);
     });
   }
-  spawnLightWithPosition(
-    rows: number,
-    cols: number,
-    row: number,
-    col: number,
-    isGreen: boolean,
-  ): Object3DProgram {}
-
   makeMap(map: NonNullable<MapType>): void {
     const new_map: Object3DProgram[] = [];
     map.forEach((row, z) =>
@@ -134,6 +99,36 @@ export class CityScene extends BaseScene<CarEvents> {
       }),
     );
     this.mapObjects = new_map;
+  }
+  setTraffic(map: MapType, z: number, x: number, newLight: Object3DProgram){
+    if(!map) return 
+    let spot: [number, number] | null = null; 
+    let outside: [number, number] | null = null; 
+    const rows = map.length; 
+    const cols = map[0].length; 
+    const isBounds = (r: number, c: number) => r >= 0 && r < rows && c >= 0 && c < cols; 
+    const possibleMoves = [[1, 0], [0, 1], [-1, 0], [0, -1]]; 
+    for(let [dz, dx] of possibleMoves){
+      const nz = z + dz; 
+      const nx = x + dx;  
+
+      if(!isBounds(nz, nx)){
+        outside ??= [nz, nx]; 
+        continue; 
+      }
+      const cellType = map[nz][nx].type; 
+      if(cellType === "empty" || cellType === "building"){
+        spot = [nz, nx]; 
+        break; 
+      }
+    }
+
+    const target = spot ?? outside; 
+    if(!target) return; 
+    const [pz, px] = target; 
+    newLight.setPosition(px, 0, pz); 
+
+    newLight.transforms.rr.y = Math.atan2(x - px, z - pz) - Math.PI; 
   }
 
   apply(message: CarEvents) {
