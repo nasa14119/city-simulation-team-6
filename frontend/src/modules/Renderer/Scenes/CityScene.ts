@@ -93,7 +93,7 @@ export class CityScene extends BaseScene<CarEvents> {
           case "stopLight": {
             const newLight = factory.create("stopLightObj");
             this.lightObjects.push(newLight);
-            this.setTraffic(map, z, x, newLight);
+            this.setTraffic(map, z, x, newLight, node.state);
           }
         }
         new_map.push(tile);
@@ -101,7 +101,7 @@ export class CityScene extends BaseScene<CarEvents> {
     );
     this.mapObjects = new_map;
   }
-  setTraffic(map: MapType, z: number, x: number, newLight: Object3DProgram){
+  setTraffic(map: MapType, z: number, x: number, newLight: Object3DProgram, lightGreen: boolean){
     if(!map) return 
     let spot: [number, number] | null = null; 
     let outside: [number, number] | null = null; 
@@ -128,7 +128,15 @@ export class CityScene extends BaseScene<CarEvents> {
     if(!target) return; 
     const [pz, px] = target; 
     newLight.setPosition(px, 0, pz); 
-
+    const lightColor = factory.create("empty"); 
+    if(lightGreen){
+      lightColor.color = [0, 255, 0, 1]; 
+    }
+    else{
+      lightColor.color = [255, 0, 0, 1]; 
+    }
+    lightColor.setPosition(px, 0, pz); 
+    this.lightObjects.push(lightColor); 
     newLight.transforms.rr.y = Math.atan2(x - px, z - pz) - Math.PI; 
   }
 
