@@ -75,3 +75,12 @@ export const useRemoveVehicleFn = () => {
     sender(EVENTS.AGENT_REMOVE, { count });
   };
 };
+
+export const useVehicleStoreUpdate = () => {
+  const { store } = useWsContext();
+  return (count = 1) =>
+    store.setState(({ message }) => {
+      if (!message) return { message: { vehicles: count } };
+      return { message: { vehicles: message.vehicles + count } };
+    });
+};
