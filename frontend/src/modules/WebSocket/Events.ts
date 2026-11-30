@@ -5,10 +5,15 @@ export const EVENTS = {
 } as const;
 
 export type possible_directions = "up" | "left" | "down" | "right" | "idle";
+export type CarMoveEvent = {
+  id: string;
+  position: [number, number];
+  direction: possible_directions;
+};
 export type CarEvents =
   | {
       event: "AGENT_MOVE";
-      payload: { id: string; position: [number, number]; direction: possible_directions };
+      payload: CarMoveEvent;
     }
   | { event: "AGENT_DESPAWN"; payload: { id: string } };
 

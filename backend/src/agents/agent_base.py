@@ -37,6 +37,13 @@ class AgentBase(ABC):
     def street(self) -> "Street":
         return cast("Street", self.graph[self.position])
 
+    def get_json(self):
+        return {
+            "id": self.id,
+            "position": [*self.position],
+            "direction": self.street.direction.value,
+        }
+
     def __init__(self, intance: "Graph", start=None) -> None:
         self.graph = intance.graph
         self.start = cast("Street", self.graph[start]) if start else None

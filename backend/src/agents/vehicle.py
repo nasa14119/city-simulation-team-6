@@ -20,13 +20,7 @@ class Vehicle(AgentBase):
         self.orientation = direction
         if self.path:
             self.path.pop()
-        move_producer.send(
-            {
-                "id": self.id,
-                "position": [*self.position],
-                "direction": self.street.direction.value,
-            }
-        )
+        move_producer.send(self.get_json())
         if not self.path:
             destination_producer.send(self)
             self.position = self.goal.cors

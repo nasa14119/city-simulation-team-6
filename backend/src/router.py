@@ -2,6 +2,7 @@ from typing import TYPE_CHECKING
 
 import uvicorn
 from fastapi import FastAPI, WebSocket
+from fastapi.middleware.cors import CORSMiddleware
 
 from config import CONFIG
 from connection import Connection
@@ -14,6 +15,15 @@ if TYPE_CHECKING:
 
 def server(graph_api: "Graph", model: "Manager"):
     app = FastAPI()
+    origins = [
+        "http://localhost:4321",
+    ]
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=origins,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
     @app.get("/")
     async def root():
@@ -22,6 +32,10 @@ def server(graph_api: "Graph", model: "Manager"):
     @app.get("/health")
     async def health():
         return {"status": "ok"}
+
+    @app.get("/agents")
+    async def agents():
+        return [agent.get_json() for agent in model.agents]
 
     @app.websocket("/ws")
     async def webSocket(websocket: WebSocket):
