@@ -5,7 +5,7 @@ from agents.vehicle import Vehicle
 from graph import graph_api
 from observer import EventListener, Events, MakeEventProducer, manager
 
-DEFAULT_VEHICLES = 2
+DEFAULT_VEHICLES = 15
 from agents import AgentBase
 
 
@@ -31,8 +31,8 @@ class SpawnManagment(EventListener):
         while True:
             try:
                 return Vehicle(graph_api)
-            except PathNotFound as e:
-                print([n.cors for n in e.nodes])
+            except PathNotFound:
+                pass
 
     def spawn_vehicles(self, count):
         for _ in range(count):
@@ -70,7 +70,7 @@ class Manager:
                 print("Value not valid")
                 return
             deleting = self.__vehicles_count - count
-            vehicles = self.spawn_manager.vehicles[-deleting]
+            vehicles = self.spawn_manager.vehicles[0:-deleting]
             for a in vehicles:
                 a.despawn()
             self.agents = [a for a in self.agents if a not in vehicles]
