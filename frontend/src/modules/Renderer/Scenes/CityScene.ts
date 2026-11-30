@@ -73,6 +73,7 @@ export class CityScene extends BaseScene<CarEvents> {
   }
   makeMap(map: NonNullable<MapType>): void {
     const new_map: Object3DProgram[] = [];
+    this.lightObjects = []
     map.forEach((row, z) =>
       row.forEach((node, x) => {
         let tile = factory.create(node.type);
