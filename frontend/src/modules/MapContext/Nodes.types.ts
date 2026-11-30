@@ -4,7 +4,10 @@ type Street = {
 };
 
 type StopLight = {
-  type: "stopLight";
+type: "stopLight",
+weight: number,
+state: boolean,
+time: number
 };
 
 type Building = {

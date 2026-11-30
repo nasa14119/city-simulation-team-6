@@ -15,7 +15,7 @@ export class CityScene extends BaseScene<CarEvents> {
   protected camera: Camera3D;
   protected map: MapType;
   protected mapObjects: Object3DProgram[] = [];
-  protected lightObjects: Map<string, Object3DProgram> = new Map(); 
+  protected lightObjects: Object3DProgram[] = []; 
   protected carObjects: Map<string, Car> = new Map();
   constructor(gl: WebGL2RenderingContext) {
     const shaders = {
@@ -46,6 +46,10 @@ export class CityScene extends BaseScene<CarEvents> {
     })
   }
 
+  spawnLightWithPosition(rows : number, cols : number, row: number, col: number, isGreen: boolean) : Object3DProgram{
+
+  }
+
   makeMap(map: MapType): void {
     if (!map) return
     this.mapObjects = []
@@ -66,7 +70,9 @@ export class CityScene extends BaseScene<CarEvents> {
           }
 
           case "stopLight": {
-            //Todo add street light object to map with factory
+            const newLight = factory.create("stopLightObj")
+            this.lightObjects.push(newLight); 
+            newLight.setPosition(x, 0, z); 
           }
         }
         this.mapObjects.push(tile);
@@ -113,6 +119,10 @@ export class CityScene extends BaseScene<CarEvents> {
 
     for (let tile of this.mapObjects) {
       this.prepareObject(tile, viewProjectionMatrix);
+    }
+
+    for(let light of this.lightObjects){
+      this.prepareObject(light, viewProjectionMatrix); 
     }
     this.carObjects.forEach((car) => {
       //Interpolation for position
