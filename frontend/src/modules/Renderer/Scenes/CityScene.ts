@@ -102,6 +102,7 @@ export class CityScene extends BaseScene<CarEvents> {
   }
   makeMap(map: NonNullable<MapType>): void {
     const new_map: Object3DProgram[] = [];
+    this.heatMapObjects = []
     this.lightObjects = [];
     const heatMapMax = Math.max(...map.map((mapRow) => {
       return Math.max(...mapRow.map((node) => {
