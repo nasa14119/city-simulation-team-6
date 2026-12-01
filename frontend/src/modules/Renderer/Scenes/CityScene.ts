@@ -8,7 +8,7 @@ import { factory } from "@modules/ModelFactory";
 import { type CarEvents, type CarMoveEvent } from "@modules/WebSocket/Events";
 import { events_store } from "@modules/WebSocket";
 import { CarDirections, type Car } from "@modules/ModelFactory/models";
-import { BUILDING_SCALE, CAR_SCALE, checkLimit, TICK_MS } from "../Constants";
+import { BUILDING_SCALE, CAR_SCALE, TICK_MS } from "../Constants";
 import { env } from "@modules/config";
 import { isHeatmapModeStore } from "@modules/MapMode";
 
@@ -73,7 +73,7 @@ export class CityScene extends BaseScene<CarEvents> {
     const heatMap = isHeatmapModeStore.getState().state;
     this.isHeatMapOn = heatMap;
     isHeatmapModeStore.subscribe(({ state }) => {
-      if (state) this.isHeatMapOn = state
+      this.isHeatMapOn = state
     })
   }
 
