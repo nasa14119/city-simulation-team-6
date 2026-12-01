@@ -10,12 +10,15 @@ import { events_store } from "@modules/WebSocket";
 import { CarDirections, type Car } from "@modules/ModelFactory/models";
 import { BUILDING_SCALE, CAR_SCALE, checkLimit, TICK_MS } from "../Constants";
 import { env } from "@modules/config";
+import { isHeatmapModeStore } from "@modules/MapMode";
 
 export class CityScene extends BaseScene<CarEvents> {
   protected light: Light3D;
   protected camera: Camera3D;
   protected mapObjects: Object3DProgram[] = [];
+  protected heatMapObjects: Object3DProgram[] = []
   protected lightObjects: Object3DProgram[] = [];
+  protected isHeatMapOn: boolean = false;
   protected carObjects: Map<string, Car> = new Map();
   constructor(gl: WebGL2RenderingContext) {
     const shaders = {
@@ -30,6 +33,7 @@ export class CityScene extends BaseScene<CarEvents> {
     factory.init(gl, this.program);
     this.initMap();
     this.initAgents();
+    this.setHeatMap();
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
         this.initAgents();
@@ -42,6 +46,7 @@ export class CityScene extends BaseScene<CarEvents> {
         this.queue.push(msg as CarEvents);
     });
   }
+
   async initAgents() {
     try {
       const res = await fetch(`${env.BASE_BACKEND}/agents`);
@@ -62,6 +67,14 @@ export class CityScene extends BaseScene<CarEvents> {
     } catch {
       console.log("You don't have latest agents, check your env");
     }
+  }
+
+  setHeatMap() {
+    const heatMap = isHeatmapModeStore.getState().state;
+    this.isHeatMapOn = heatMap;
+    isHeatmapModeStore.subscribe(({ state }) => {
+      if (state) this.isHeatMapOn = state
+    })
   }
   initMap() {
     const map = MapStorage.getState().map;
