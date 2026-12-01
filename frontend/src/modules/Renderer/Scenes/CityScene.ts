@@ -76,6 +76,23 @@ export class CityScene extends BaseScene<CarEvents> {
       if (state) this.isHeatMapOn = state
     })
   }
+
+  addHeatMapTile(position: [number, number], weight: number = 1, maxWeight: number, minWeight: number): Object3DProgram {
+    const newHeat = factory.create("empty");
+    let t = (weight - minWeight) / (maxWeight - minWeight);
+    if (t <= 0.5) {
+      t = t * 2;
+      newHeat.color = [0, t, 1 - t, 1];
+    }
+    else {
+      t = (t - 0.5) * 2
+      newHeat.color = [t, 1 - t, 0, 1];
+    };
+
+    newHeat.setPosition(position[1], 0, position[0])
+    return newHeat
+  }
+
   initMap() {
     const map = MapStorage.getState().map;
     if (map) this.makeMap(map);
@@ -86,6 +103,21 @@ export class CityScene extends BaseScene<CarEvents> {
   makeMap(map: NonNullable<MapType>): void {
     const new_map: Object3DProgram[] = [];
     this.lightObjects = [];
+    const heatMapMax = Math.max(...map.map((mapRow) => {
+      return Math.max(...mapRow.map((node) => {
+        if (node.type === "street") { return node.weight }
+        else { return 0 }
+      })
+      )
+    }))
+
+    const heatMapMin = Math.min(...map.map((mapRow) => {
+      return Math.min(...mapRow.map((node) => {
+        if (node.type === "street") { return node.weight }
+        else { return 0 }
+      })
+      )
+    }))
     map.forEach((row, z) =>
       row.forEach((node, x) => {
         let tile = factory.create(node.type);
@@ -108,6 +140,7 @@ export class CityScene extends BaseScene<CarEvents> {
             this.setTraffic(map, z, x, newLight, node.state);
           }
         }
+        this.heatMapObjects.push(this.addHeatMapTile([z, x], node.type === "street" ? node.weight : 0, heatMapMax, heatMapMin));
         new_map.push(tile);
       }),
     );
