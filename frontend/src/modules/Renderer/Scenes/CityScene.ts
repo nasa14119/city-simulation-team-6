@@ -231,6 +231,13 @@ export class CityScene extends BaseScene<CarEvents> {
   render(deltaTime: number) {
     const viewProjectionMatrix = this.onFrameRender();
 
+    if (this.isHeatMapOn) {
+      for (let cell of this.heatMapObjects) {
+        this.prepareObject(cell, viewProjectionMatrix);
+      }
+      return;
+    }
+
     for (let tile of this.mapObjects) {
       this.prepareObject(tile, viewProjectionMatrix);
     }
