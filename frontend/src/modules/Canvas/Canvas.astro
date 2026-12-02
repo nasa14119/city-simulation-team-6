@@ -12,9 +12,15 @@
       throw new Error("Browser does not support webgl2");
     }
     const scene = new CityScene(gl);
+    document.addEventListener("astro:before-preparation", () => scene.drop(), {
+      once: true,
+    });
     scene.draw(0);
   }
-  document.addEventListener("astro:page-load", main);
+  document.addEventListener("astro:page-load", main, { once: true });
+  document.addEventListener("astro:after-swap", () => {
+    if (window.location.pathname === "/simulation") main();
+  });
 </script>
 <style>
   canvas {

@@ -10,6 +10,7 @@ export abstract class BaseScene<T> {
   protected abstract camera: Camera3D;
   private oldTime: number = 0;
   protected queue: T[] = [];
+  protected animationId: null | number = null;
 
   constructor(gl: WebGL2RenderingContext, shaders: ShaderSource) {
     this.gl = gl;
@@ -44,7 +45,6 @@ export abstract class BaseScene<T> {
     twgl.resizeCanvasToDisplaySize(gl.canvas as HTMLCanvasElement);
     gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
 
-
     //Setup global uniforms
     const globalUniforms = {
       u_lightWorldPosition: this.light.posArray,
@@ -52,12 +52,12 @@ export abstract class BaseScene<T> {
       u_ambientLight: this.light.ambient,
       u_diffuseLight: this.light.diffuse,
       u_specularLight: this.light.specular,
-    }
+    };
 
     gl.useProgram(this.program.program);
     twgl.setUniforms(this.program, globalUniforms);
 
-    //Setup the camera 
+    //Setup the camera
     this.camera.checkKeys();
     return this.camera.setupViewProjection(gl);
   }
@@ -69,7 +69,7 @@ export abstract class BaseScene<T> {
       this.apply(message);
     }
     this.render(deltaTime);
-    requestAnimationFrame(this.draw);
+    this.animationId = requestAnimationFrame(this.draw);
   };
 
   prepareObject(object: Object3DProgram, viewProjectionMatrix: Mat4): void {
@@ -109,7 +109,7 @@ export abstract class BaseScene<T> {
       u_diffuseColor: object.color,
       u_specularColor: object.color,
       u_shininess: object.shininess,
-      u_texture: object.texture
+      u_texture: object.texture,
     };
 
     this.drawObject(object, uniforms);
@@ -119,5 +119,8 @@ export abstract class BaseScene<T> {
     const messages = this.queue;
     this.queue = [];
     return messages;
+  }
+  drop() {
+    if (this.animationId !== null) cancelAnimationFrame(this.animationId);
   }
 }
