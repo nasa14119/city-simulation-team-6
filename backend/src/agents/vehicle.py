@@ -22,6 +22,7 @@ class Vehicle(AgentBase):
         next_node, direction = self.path[-1]
         if not next_node.canTransit():
             self.stopFor += 1
+            self.street.weight += 1
             if self.stopFor >= max_time_stop:
                 stuck_produce.send()
                 self.stopFor = 0
@@ -41,6 +42,5 @@ class Vehicle(AgentBase):
 
     def recalc(self):
         self.start = self.street
-        path, cost = self.astar(self.start, self.goal)
-        if cost < self.cost:
-            self.path = path
+        path, _ = self.astar(self.start, self.goal)
+        self.path = path

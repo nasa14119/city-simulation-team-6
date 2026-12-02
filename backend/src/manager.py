@@ -5,7 +5,7 @@ from threading import RLock
 from agents.agent_base import PathNotFound
 from agents.vehicle import Vehicle
 from connection_agents import Changes
-from graph import graph_api
+from graph import graph, graph_api
 from observer import EventListener, Events, MakeEventProducer, manager
 
 DEFAULT_VEHICLES = 15
@@ -31,13 +31,23 @@ class SpawnManagment(EventListener):
         self.manager = sim_manager
         self.vehicles = []
         manager.on(Events.AGENT_DESTINATION, self)
+        self.pos = 0
+        self.spawn = [
+            (0, 0),
+            (graph.shape[0] - 1, 0),
+            (0, graph.shape[1] - 1),
+            (graph.shape[0] - 1, graph.shape[1] - 1),
+        ]
 
     def new_agent(self):
+        # start = self.spawn[self.pos]
+        self.pos = (self.pos + 1) % 4
         while True:
             try:
                 return Vehicle(graph_api)
             except PathNotFound:
                 pass
+                # print([n.cors for n in e.nodes])
 
     def spawn_vehicles(self, count):
         with agents_lock:

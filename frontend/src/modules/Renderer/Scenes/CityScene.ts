@@ -27,7 +27,7 @@ export class CityScene extends BaseScene<CarEvents> {
     };
 
     super(gl, shaders);
-    this.light = new Light3D(0, [30, 50, 10], [0.3, 0.3, 0.3, 1], [1, 1, 1, 1], [1, 1, 1, 1]);
+    this.light = new Light3D(0, [30, 50, 60], [0.3, 0.3, 0.3, 1], [1, 1, 1, 1], [0.8, 0.8, 0.8, 1]);
     this.camera = new Camera3D(0, 40, Math.PI / 4, Math.PI / 4, [], [0, 0, 0]);
     this.camera.setupControls();
     factory.init(gl, this.program);

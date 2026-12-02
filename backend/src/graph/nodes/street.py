@@ -22,7 +22,7 @@ OPPOSITES = {
     Direction.Up: Direction.Down,
 }
 
-BLOCKED_PENALTY = lambda s=None: int(np.sqrt(s or 1))
+BLOCKED_PENALTY = lambda s=None: int(np.sqrt((s or 1) * 100))
 
 trafic_producer = MakeEventProducer(Events.TRAFFIC_UPDATE)
 
@@ -45,7 +45,7 @@ class Street(NodeBase):
         return [(s, dir) for dir, s in self.conections.items()]
 
     def calc_weight(self):
-        hasVehicle = 0 if self.isFree() else 1
+        hasVehicle = 0 if self.isFree() else 20
         penalty = 0 if not self.isBlocked else BLOCKED_PENALTY(self.time)
         self.weight = 1 + hasVehicle + penalty
         if self.canContinue():
@@ -59,7 +59,9 @@ class Street(NodeBase):
         self.conections[con.direction] = con
 
     def canContinue(self):
-        return self.direction in self.conections
+        if not self.direction in self.conections:
+            return False
+        return self.next_in_direction().direction == self.direction
 
     def canTransit(self):
         return not self.isBlocked and self.isFree()
@@ -81,7 +83,7 @@ class Street(NodeBase):
 
     def connect_graph(self, instance) -> None:
         pending = self.grab_surrounding_directionated(
-            instance.graph, filters=[self.type, NodeTypes.STOPLIGHT]
+            instance.graph, filters=[NodeTypes.STREET, NodeTypes.STOPLIGHT]
         )
         opposite = OPPOSITES[self.direction]
         for key, node in pending.items():
@@ -90,8 +92,13 @@ class Street(NodeBase):
                 continue
             if key == opposite and node.direction == self.direction:
                 continue
+            if OPPOSITES[key] == node.direction:
+                continue
             if node:
                 self.conections[key] = node
+        instance.conections[self.cors] = [
+            (d.value, s.cors) for d, s in self.conections.items()
+        ]
 
     def get_json(self) -> dict:
         return {**super().get_json(), "weight": self.weight}

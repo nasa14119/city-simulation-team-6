@@ -39,6 +39,7 @@ class Graph:
     def __connect_graph(self):
         graph = self.graph
         self.stop_lights = []
+        self.conections = np.empty(graph.shape, dtype=object)
         for node in graph.flat:
             node = cast(NodeBase, node)
             node.connect_graph(self)
