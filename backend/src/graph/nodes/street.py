@@ -37,8 +37,22 @@ class Street(NodeBase):
         self.vehicles = []
         self.conections: dict[Direction, Street] = {}
         self.isBlocked = False
-        self.weight = 1
         self.time = 0
+        self.__totalWeight = 0
+        self.__weight = 1
+
+    @property
+    def weight(self):
+        return self.__weight
+
+    @weight.setter
+    def weight(self, count):
+        self.__totalWeight += count
+        self.__weight = count
+
+    @property
+    def totalWeight(self):
+        return self.__totalWeight
 
     @property
     def neighbors(self):

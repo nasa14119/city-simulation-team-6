@@ -91,6 +91,10 @@ class NodeBase(ABC):
                     options[key] = None
         return options
 
+    @property
+    def totalWeight(self):
+        return 0
+
 
 class Empty(NodeBase):
     @property
