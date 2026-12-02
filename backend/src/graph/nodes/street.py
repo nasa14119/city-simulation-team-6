@@ -38,7 +38,7 @@ class Street(NodeBase):
         self.conections: dict[Direction, Street] = {}
         self.isBlocked = False
         self.time = 0
-        self.__totalWeight = 0
+        self.__totalWeight: int = 0
         self.__weight = 1
 
     @property

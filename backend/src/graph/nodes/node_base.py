@@ -92,7 +92,7 @@ class NodeBase(ABC):
         return options
 
     @property
-    def totalWeight(self):
+    def totalWeight(self) -> int:
         return 0
 
 

@@ -5,6 +5,7 @@ from typing import cast
 import numpy as np
 import pandas as pd
 
+from definitions import OUT_DIR
 from graph import graph_api
 from graph.nodes import NodeBase
 
@@ -33,4 +34,4 @@ if __name__ == "__main__":
         for index, node in np.ndenumerate(graph):
             node = cast(NodeBase, node)
             df.iloc[index[0], index[1]] = node.totalWeight
-        df.to_csv("./heat-map.csv")
+        df.to_csv(OUT_DIR / "heat-map.csv", index=False)
