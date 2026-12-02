@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from enum import Enum
+from itertools import count
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -24,8 +25,12 @@ class NodeTypes(Enum):
     STOPLIGHT = "stopLight"
 
 
+couter = count()
+
+
 class NodeBase(ABC):
     def __init__(self, cors: tuple[int, int]):
+        self.id = next(couter)
         self._cors = cors
 
     @property

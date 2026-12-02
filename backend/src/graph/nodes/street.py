@@ -110,9 +110,6 @@ class Street(NodeBase):
                 continue
             if node:
                 self.conections[key] = node
-        instance.conections[self.cors] = [
-            (d.value, s.cors) for d, s in self.conections.items()
-        ]
 
     def get_json(self) -> dict:
         return {**super().get_json(), "weight": self.weight}
