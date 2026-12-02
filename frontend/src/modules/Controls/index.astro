@@ -2,9 +2,11 @@
 import ChangeHeat from "./ChangeHeat.astro";
 import { VehicleControls } from "@modules/VehicleControls";
 import styles from "./styles.module.css";
+import TransitionsBtn from "./TransitionsBtn.astro";
 ---
 
 <VehicleControls client:idle className={styles["item"]} />
+<TransitionsBtn class={styles["item"]} />
 <ChangeHeat />
 <style>
   :root {

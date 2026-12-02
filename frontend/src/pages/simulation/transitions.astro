@@ -1,0 +1,12 @@
+---
+import { env } from "@modules/config";
+import { Transitions } from "@modules/Transitions";
+import Main from "@layouts/Main.astro";
+
+const res = await fetch(`${env.BASE_BACKEND}/transitions`);
+const transitions = await res.json();
+---
+
+<Main>
+  <Transitions client:only data={transitions} />
+</Main>

@@ -11,6 +11,7 @@
 .item {
   opacity: 0;
   width: var(--width-box);
+  min-width: fit-content;
   animation: came-down var(--fade-duration) forwards ease-out;
   animation-delay: var(--duration);
 }

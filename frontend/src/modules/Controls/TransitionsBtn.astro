@@ -1,0 +1,30 @@
+---
+import type { ComponentProps, HTMLAttributes } from "astro/types";
+
+const isTransition = Astro.url.href.endsWith("transitions");
+interface Props extends HTMLAttributes<"a"> {}
+const { class: className, ...rest } = Astro.props;
+---
+
+<a
+  href={isTransition ? "/simulation" : "/simulation/transitions"}
+  id="transition-btn"
+  class={`${className} font-bold text-center focus:none selection-none`}
+>
+  {isTransition ? "Go back" : "Transitions"}
+</a>
+<script>
+  const a = document.querySelector<HTMLAnchorElement>("#transition-btn");
+  document.addEventListener("astro:after-swap", () => {
+    const pos = window.location.href;
+    const isTransition = pos.endsWith("transitions");
+    if (!a) return;
+    if (isTransition) {
+      a.href = "/simulation";
+      a.innerHTML = "Go back  ";
+    } else {
+      a.href = "/simulation/transitions";
+      a.innerHTML = "Transitions";
+    }
+  });
+</script>
