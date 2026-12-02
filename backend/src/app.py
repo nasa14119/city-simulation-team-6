@@ -15,7 +15,7 @@ if __name__ == "__main__":
     try:
         while True:
             model.step()
-            graph_api.updtate_stop_lights()
+            graph_api.update_stop_lights()
             sleep(1)
         # api.join()
     finally:

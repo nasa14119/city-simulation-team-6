@@ -35,7 +35,7 @@ class Graph:
         fun = np.vectorize(lambda n: cast(NodeBase, n).get_json(), otypes=[object])
         return fun(self.graph).tolist()
 
-    def updtate_stop_lights(self):
+    def update_stop_lights(self):
         for stop_light in self.stop_lights:
             stop_light.step()
 
