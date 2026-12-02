@@ -25,7 +25,21 @@ class NodeTypes(Enum):
     STOPLIGHT = "stopLight"
 
 
-couter = count()
+couter = count(1)
+EMPTY_CONS = lambda: dict[Direction, NodeBase | None](
+    {
+        Direction.Left: None,
+        Direction.Right: None,
+        Direction.Up: None,
+        Direction.Down: None,
+    }
+)
+JSON = (
+    dict[str, int | str | None]
+    | dict[str, "JSON"]
+    | dict[str, list[int | str | None]]
+    | dict[str, list["JSON"]]
+)
 
 
 class NodeBase(ABC):
@@ -45,6 +59,9 @@ class NodeBase(ABC):
     @abstractmethod
     def type(self) -> NodeTypes:
         pass
+
+    def get_transitions(self) -> JSON:
+        return {"id": self.id, "type": self.type.value}
 
     @abstractmethod
     def connect_graph(self, instance: "Graph") -> None:
@@ -69,12 +86,7 @@ class NodeBase(ABC):
         filter: None | NodeTypes = None,
         filters: None | list[NodeTypes] = None,
     ):
-        options: dict[Direction, None | NodeBase] = {
-            Direction.Left: None,
-            Direction.Right: None,
-            Direction.Up: None,
-            Direction.Down: None,
-        }
+        options: dict[Direction, None | NodeBase] = EMPTY_CONS()
         y, x = self.cors
         if x > 0:
             options[Direction.Left] = graph[y][x - 1]

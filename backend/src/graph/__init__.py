@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from typing import cast
 
@@ -48,7 +49,15 @@ class Graph:
             node.connect_graph(self)
 
     def transition_matrix(self):
-        pass
+        graph = self.graph
+        out = np.empty(graph.shape, dtype=dict)
+        for index, node in np.ndenumerate(graph):
+            out[index] = cast(NodeBase, node).get_transitions()
+        return out.tolist()
+
+    def export_transition_matrix(self):
+        with open(OUT_DIR / "transition-matrix.json", "w", encoding="utf-8") as f:
+            json.dump(self.transition_matrix(), f, indent=2)
 
     def export_heat_map(self):
         df = pd.DataFrame(

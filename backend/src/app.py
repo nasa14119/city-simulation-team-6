@@ -20,3 +20,4 @@ if __name__ == "__main__":
         # api.join()
     finally:
         graph_api.export_heat_map()
+        graph_api.export_transition_matrix()

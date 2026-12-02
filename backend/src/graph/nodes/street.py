@@ -4,7 +4,7 @@ import numpy as np
 
 from observer import Events, MakeEventProducer
 
-from .node_base import Direction, NodeBase, NodeTypes
+from .node_base import EMPTY_CONS, Direction, NodeBase, NodeTypes
 
 DIRECTIONS = {
     ">": Direction.Right,
@@ -110,6 +110,18 @@ class Street(NodeBase):
                 continue
             if node:
                 self.conections[key] = node
+
+    def get_transitions(self):
+        conections = {**EMPTY_CONS(), **self.conections}
+        conections = {
+            dir.value: None if node == None else node.id
+            for dir, node in conections.items()
+        }
+        return {
+            **super().get_transitions(),
+            "direction": self.direction.value,
+            "conections": conections,
+        }
 
     def get_json(self) -> dict:
         return {**super().get_json(), "weight": self.weight}

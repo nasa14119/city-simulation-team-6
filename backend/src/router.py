@@ -37,6 +37,10 @@ def server(graph_api: "Graph", model: "Manager"):
     async def agents():
         return [agent.get_json() for agent in model.agents]
 
+    @app.get("/transitions")
+    async def transitions():
+        return graph_api.transition_matrix()
+
     @app.websocket("/ws")
     async def webSocket(websocket: WebSocket):
         await websocket.accept()
