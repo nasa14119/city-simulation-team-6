@@ -20,7 +20,7 @@ class Building(NodeBase):
         super().__init__(cors)
         self.door: Street | None = None
         self.skin = choice(list(Skins))
-        self.height = np.random.randint(2, 5)
+        self.height = np.random.randint(2, 11)
         self.orientation = Direction.Idle
 
     def connect_graph(self, instance):
