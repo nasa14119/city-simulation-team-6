@@ -180,7 +180,7 @@ export class CityScene extends BaseScene<CarEvents> {
     const [pz, px] = target;
     newLight.setPosition(px, 0, pz);
     const lightColor = factory.create("empty");
-    if (lightGreen) {
+    if (!lightGreen) {
       lightColor.color = [0, 255, 0, 1];
     } else {
       lightColor.color = [255, 0, 0, 1];
