@@ -16,7 +16,7 @@ if __name__ == "__main__":
         while True:
             model.step()
             graph_api.update_stop_lights()
-            sleep(1)
+            sleep(0.2)
         # api.join()
     finally:
         graph_api.export_heat_map()

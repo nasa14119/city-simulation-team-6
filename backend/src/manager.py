@@ -1,14 +1,16 @@
 from operator import attrgetter
 from queue import Queue
 from threading import RLock
+from typing import cast
 
 from agents.agent_base import PathNotFound
 from agents.vehicle import Vehicle
 from connection_agents import Changes
 from graph import graph, graph_api
+from graph.nodes import NodeBase, NodeTypes, Street
 from observer import EventListener, Events, MakeEventProducer, manager
 
-DEFAULT_VEHICLES = 15
+DEFAULT_VEHICLES = 50
 from agents import AgentBase
 
 agents_lock = RLock()
@@ -21,6 +23,12 @@ class TrafficManager(EventListener):
         manager.on(Events.TRAFFIC_UPDATE, self)
 
     def notify(self, payload):
+        check = [NodeTypes.STREET, NodeTypes.STOPLIGHT]
+        for node in graph_api.graph.flat:
+            node = cast(NodeBase, node)
+            if node.type not in check:
+                continue
+            cast(Street, node).calc_weight()
         for a in self.manager.agents:
             a.recalc()
         return self.producer.send(graph_api.get_json())
@@ -40,11 +48,11 @@ class SpawnManagment(EventListener):
         ]
 
     def new_agent(self):
-        # start = self.spawn[self.pos]
+        start = self.spawn[self.pos]
         self.pos = (self.pos + 1) % 4
         while True:
             try:
-                return Vehicle(graph_api)
+                return Vehicle(graph_api, start=start)
             except PathNotFound:
                 pass
                 # print([n.cors for n in e.nodes])
