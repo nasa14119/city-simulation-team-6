@@ -7,11 +7,29 @@ import { type Map as MapType } from "@modules/MapContext/Nodes.types";
 import { factory } from "@modules/ModelFactory";
 import { type CarEvents, type CarMoveEvent } from "@modules/WebSocket/Events";
 import { events_store } from "@modules/WebSocket";
-import { BuildingTextures, CarDirections, type allBuildings, type BuildingTypes, type Car } from "@modules/ModelFactory/models";
-import { BUILDING_SCALE, CAR_SCALE, TICK_MS } from "../Constants";
+import { BuildingTextures, CarDirections, type BuildingTypes, type Car } from "@modules/ModelFactory/models";
+import { BUILDING_SCALE, CAR_SCALE, CONCUR_ENDPOINT, CONCUR_URL, SIMULATION_TIME, TICK_MS } from "../Constants";
 import { env } from "@modules/config";
 import { isHeatmapModeStore } from "@modules/MapMode";
 import type { Color } from "@modules/Libs/Types";
+import type { ConcurPayload } from "../Types";
+
+async function sendResultsToServer(payload: ConcurPayload) {
+  const success = await fetch(`${CONCUR_URL}/${CONCUR_ENDPOINT}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(payload)
+  })
+
+  if (success.status === 200) {
+    console.log(success);
+  }
+  else {
+    console.log("There has been an error sending concur results")
+  }
+}
 
 export class CityScene extends BaseScene<CarEvents> {
   protected light: Light3D;
@@ -23,6 +41,8 @@ export class CityScene extends BaseScene<CarEvents> {
   protected carObjects: Map<string, Car> = new Map();
   private timeDay = 60000;
   private timePassed = 0;
+  private simulTime = SIMULATION_TIME;
+  private concPayload: ConcurPayload = { "year": 2026, "classroom": 432, "name": "Equipo 6", "current_cars": 0, "total_arrived": 0, "total_spawned": 0 };
   constructor(gl: WebGL2RenderingContext) {
     const shaders = {
       vs: vertexShader,
@@ -217,10 +237,12 @@ export class CityScene extends BaseScene<CarEvents> {
   apply(message: CarEvents) {
     switch (message.event) {
       case "AGENT_MOVE": {
+        this.concPayload.current_cars = this.carObjects.size;
         const { id, position } = message.payload;
         let car: Car | undefined = this.carObjects.get(id);
         const direction = CarDirections[message.payload.direction];
         if (!car) {
+          this.concPayload.total_spawned += 1;
           car = {
             object: factory.create("car"),
             from: position,
@@ -247,12 +269,16 @@ export class CityScene extends BaseScene<CarEvents> {
       }
 
       case "AGENT_DESPAWN":
+        this.concPayload.total_arrived += 1;
         this.carObjects.delete(message.payload.id);
         break;
     }
   }
 
-  render(deltaTime: number) {
+  async render(deltaTime: number) {
+    if (this.simulTime <= 0) {
+      sendResultsToServer(this.concPayload);
+    }
     const viewProjectionMatrix = this.onFrameRender();
     this.updateLightColor(deltaTime);
     if (this.isHeatMapOn) {
@@ -292,5 +318,6 @@ export class CityScene extends BaseScene<CarEvents> {
       car.object.transforms.rr.y = rotationAngle;
       this.prepareObject(car.object, viewProjectionMatrix);
     });
+    this.simulTime -= deltaTime;
   }
 }
