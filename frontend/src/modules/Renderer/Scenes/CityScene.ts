@@ -11,7 +11,7 @@ import { BuildingTextures, CarDirections, type allBuildings, type BuildingTypes,
 import { BUILDING_SCALE, CAR_SCALE, TICK_MS } from "../Constants";
 import { env } from "@modules/config";
 import { isHeatmapModeStore } from "@modules/MapMode";
-import { Building } from "lucide-react";
+import type { Color } from "@modules/Libs/Types";
 
 export class CityScene extends BaseScene<CarEvents> {
   protected light: Light3D;
@@ -21,6 +21,8 @@ export class CityScene extends BaseScene<CarEvents> {
   protected lightObjects: Object3DProgram[] = [];
   protected isHeatMapOn: boolean = false;
   protected carObjects: Map<string, Car> = new Map();
+  private timeDay = 60000;
+  private timePassed = 0;
   constructor(gl: WebGL2RenderingContext) {
     const shaders = {
       vs: vertexShader,
@@ -28,7 +30,7 @@ export class CityScene extends BaseScene<CarEvents> {
     };
 
     super(gl, shaders);
-    this.light = new Light3D(0, [30, 50, 60], [0.3, 0.3, 0.3, 1], [1, 1, 1, 1], [0.8, 0.8, 0.8, 1]);
+    this.light = new Light3D(0, [30, 50, 60], [0.3, 0.3, 0.3, 1], [0.8, 0.8, 0.8, 1], [0.2, 0.2, 0.2, 1]);
     this.camera = new Camera3D(0, 40, Math.PI / 4, Math.PI / 4, [], [0, 0, 0]);
     this.camera.setupControls();
     factory.init(gl, this.program);
@@ -92,6 +94,22 @@ export class CityScene extends BaseScene<CarEvents> {
 
     newHeat.setPosition(position[1], 0, position[0])
     return newHeat
+  }
+
+  updateLightColor(deltaTime: number) {
+    const t = this.timePassed / this.timeDay
+    let color: Color;
+    if (t <= 0.3) {
+      color = [t, 0, 1 - t, 1];
+    } else if (t <= 0.6) {
+      color = [t, t, 0.6 - t, 1];
+    }
+    else {
+      color = [1 - t, 1 - t, t, 1];
+    }
+    this.light.diffuse = color;
+    this.light.specular = color;
+    this.timePassed = (this.timePassed + deltaTime) % this.timeDay;
   }
 
   initMap() {
@@ -190,8 +208,8 @@ export class CityScene extends BaseScene<CarEvents> {
     } else {
       lightColor.color = [255, 0, 0, 1];
     }
-    lightColor.setPosition(px, 0.3, pz);
-    lightColor.transforms.s = { x: 0.2, y: 10, z: 0.2 };
+    lightColor.setPosition(px + (x - px) * 0.2, 0.38, pz + (z - pz) * 0.2);
+    lightColor.transforms.s = { x: 0.2, y: 5, z: 0.2 };
     this.lightObjects.push(lightColor);
     newLight.transforms.rr.y = Math.atan2(x - px, z - pz) - Math.PI;
   }
@@ -236,7 +254,7 @@ export class CityScene extends BaseScene<CarEvents> {
 
   render(deltaTime: number) {
     const viewProjectionMatrix = this.onFrameRender();
-
+    this.updateLightColor(deltaTime);
     if (this.isHeatMapOn) {
       for (let cell of this.heatMapObjects) {
         this.prepareObject(cell, viewProjectionMatrix);
