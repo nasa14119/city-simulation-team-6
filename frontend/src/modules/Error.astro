@@ -1,0 +1,15 @@
+---
+import { HeartCrack } from "lucide-react";
+---
+
+<div class="fixed inset-0 flex flex-col justify-center items-center font-headings">
+  <HeartCrack className="size-20 md:size-[20vh]" />
+  <span class="text-xl md:text-4xl font-medium">Error rendering the page</span>
+  <span class="text-xl md:text-4xl font-light">check if server is on</span>
+  <button
+    class="px-4 py-1 rounded-sm bg-red-400 text-white my-2 font-bold"
+    onclick="window.location.reload()"
+  >
+    Reload
+  </button>
+</div>

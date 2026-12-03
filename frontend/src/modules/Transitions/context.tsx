@@ -20,7 +20,7 @@ const idenContext = createContext<Context>({
 });
 
 export function IdentificationProvider({ children }: PropsWithChildren) {
-  const [id, setState] = useState<Context["state"]>("direction");
+  const [id, setState] = useState<Context["state"]>("id");
   const [active, setActive] = useState<Context["active"]>(null);
   const handleChange = () =>
     setState((prev) => (prev === "id" ? "direction" : "id"));

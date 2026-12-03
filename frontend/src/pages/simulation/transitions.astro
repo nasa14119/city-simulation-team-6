@@ -1,12 +1,17 @@
 ---
+export const prerender = false;
 import { env } from "@modules/config";
 import { Transitions } from "@modules/Transitions";
 import Main from "@layouts/Main.astro";
+import Error from "@modules/Error.astro";
 
-const res = await fetch(`${env.BASE_BACKEND}/transitions`);
-const transitions = await res.json();
+let transitions = null;
+try {
+  const res = await fetch(`${env.BASE_BACKEND}/transitions`);
+  transitions = await res.json();
+} catch {}
 ---
 
 <Main>
-  <Transitions client:only data={transitions} />
+  {transitions ? <Transitions client:only data={transitions} /> : <Error />}
 </Main>
