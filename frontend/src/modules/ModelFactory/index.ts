@@ -24,7 +24,6 @@ class modelFactory {
 
     let base = this.templates?.get(model);
     if (!base) {
-      if (model == "stopLight") model = "street";
       const { obj, mtl, texture } = MODELS[model];
       const loader = new ObjLoader();
       if (mtl) loader.loadMtl(mtl);
@@ -32,11 +31,11 @@ class modelFactory {
       base = new Object3DProgram(this.gl, this.program, arrays, color);
       base.texture = texture
         ? twgl.createTexture(this.gl, {
-            src: texture,
-            flipY: 1,
-            min: this.gl.NEAREST,
-            mag: this.gl.NEAREST,
-          })
+          src: texture,
+          flipY: 1,
+          min: this.gl.NEAREST,
+          mag: this.gl.NEAREST,
+        })
         : this.white;
       this.templates.set(model, base);
     }

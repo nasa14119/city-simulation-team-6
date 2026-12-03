@@ -7,10 +7,11 @@ import { type Map as MapType } from "@modules/MapContext/Nodes.types";
 import { factory } from "@modules/ModelFactory";
 import { type CarEvents, type CarMoveEvent } from "@modules/WebSocket/Events";
 import { events_store } from "@modules/WebSocket";
-import { CarDirections, type Car } from "@modules/ModelFactory/models";
+import { BuildingTextures, CarDirections, type allBuildings, type BuildingTypes, type Car } from "@modules/ModelFactory/models";
 import { BUILDING_SCALE, CAR_SCALE, TICK_MS } from "../Constants";
 import { env } from "@modules/config";
 import { isHeatmapModeStore } from "@modules/MapMode";
+import { Building } from "lucide-react";
 
 export class CityScene extends BaseScene<CarEvents> {
   protected light: Light3D;
@@ -121,21 +122,25 @@ export class CityScene extends BaseScene<CarEvents> {
     }))
     map.forEach((row, z) =>
       row.forEach((node, x) => {
-        let tile = factory.create(node.type);
+        let tile = factory.create(node.type === "building" ? BuildingTextures[node.skin as BuildingTypes] : node.type);
         tile.setPosition(x, 0, z);
         switch (node.type) {
           case "empty": {
-            tile.transforms.s.y = 6;
+            tile.transforms.s.y = 2;
             break;
           }
           case "building": {
-            tile.transforms.s.y = node.height;
+            tile.transforms.s.y = node.height / 3;
             tile.transforms.s.x = BUILDING_SCALE;
             tile.transforms.s.z = BUILDING_SCALE;
             break;
           }
 
           case "stopLight": {
+            const isStop = (r: number, col: number) => { return map[r]?.[col]?.type === "stopLight" }
+            if (isStop(z, x - 1) || isStop(z, x + 1)) {
+              tile.transforms.rr.y = Math.PI / 2
+            }
             const newLight = factory.create("stopLightObj");
             this.lightObjects.push(newLight);
             this.setTraffic(map, z, x, newLight, node.state);
