@@ -1,0 +1,23 @@
+name: city-simulation
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: docker-images/backend.Dockerfile
+      args:
+        PORT: 4001
+    ports:
+      - "4001:4001"
+  frontend:
+    build:
+      context: .
+      dockerfile: docker-images/frontend.Dockerfile
+      args:
+        PUBLIC_BACKEND_URL: http://host.docker.internal:4001
+        PUBLIC_BACKEND_WS: ws://$HOST:4001
+        PORT: 4002
+    ports:
+      - "80:4002"
+    depends_on:
+      - backend

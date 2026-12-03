@@ -15,9 +15,7 @@ if TYPE_CHECKING:
 
 def server(graph_api: "Graph", model: "Manager"):
     app = FastAPI()
-    origins = [
-        "http://localhost:4321",
-    ]
+    origins = ["http://localhost:4321", "*"]
     app.add_middleware(
         CORSMiddleware,
         allow_origins=origins,
