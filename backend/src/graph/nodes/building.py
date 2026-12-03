@@ -1,5 +1,6 @@
 from enum import Enum
 from random import choice
+from typing import cast
 
 import numpy as np
 from numpy._typing import NDArray
@@ -55,3 +56,9 @@ class Building(NodeBase):
     @property
     def type(self):
         return NodeTypes.BUILDING
+
+    def get_transitions(self):
+        return {
+            **super().get_transitions(),
+            "door": {self.orientation.value: cast("Street", self.door).id},
+        }

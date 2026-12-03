@@ -1,11 +1,12 @@
 import { IdentificationProvider } from "./context";
 import type { Node } from "./types";
 import { StreetNode } from "./components/Street";
+import { BuildingComponent } from "./components/Building";
 import { ChangeBtn } from "./components/TriggerIdChange";
 function NodeFactory(node: Node) {
   const type = node.type;
   if (type === "empty") return <span className="opacity-15">#</span>;
-  if (type === "building") return <span>B</span>;
+  if (type === "building") return <BuildingComponent node={node} />;
   return <StreetNode node={node} />;
 }
 type Props = {

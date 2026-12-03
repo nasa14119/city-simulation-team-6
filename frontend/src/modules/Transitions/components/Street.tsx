@@ -6,7 +6,7 @@ import {
 } from "../context";
 import { IDNode } from "./Identification";
 import type { Street } from "../types";
-import { ActiveComponent } from "./ActiveComponent";
+import { ActiveComponentStreet } from "./ActiveComponent";
 
 type Props = {
   node: Street;
@@ -21,7 +21,7 @@ export function StreetNode({ node }: Props) {
       className={`p-0.5 size-full relative ${!isActive ? "z-0" : "z-10"}`}
       onClick={setActive}
     >
-      <ActiveComponent node={node} />
+      <ActiveComponentStreet node={node} />
       {isActive ? (
         <>
           {id == "id" ? (

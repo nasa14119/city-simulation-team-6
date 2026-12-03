@@ -1,6 +1,6 @@
 import { CircleX } from "lucide-react";
 import { useIsActive } from "../context";
-import type { Direction, Street } from "../types";
+import type { Building, Conections, Direction, Street } from "../types";
 import { ChevronIcon } from "./ArrowIcon";
 import styles from "../styles.module.css";
 
@@ -11,12 +11,12 @@ const positions: Record<Direction, string> = {
   down: "top-full flex-col flex-col-reverse inset-x-0",
 };
 type Props = {
-  node: Street;
+  node: Street | Building;
+  directions: Conections;
 };
-export function ActiveComponent({ node }: Props) {
+export function ActiveComponent({ node, directions }: Props) {
   const isActive = useIsActive(node.id);
   if (!isActive) return null;
-  const directions = Object.entries(node.conections);
   return (
     <span className={`absolute inset-0 ${styles["active-parent"]}`}>
       {directions.map(([key, value]) => {
@@ -41,4 +41,12 @@ export function ActiveComponent({ node }: Props) {
       />
     </span>
   );
+}
+
+type ActiveComponentProps = {
+  node: Street;
+};
+export function ActiveComponentStreet({ node }: ActiveComponentProps) {
+  const directions = Object.entries(node.conections) as Conections;
+  return <ActiveComponent node={node} directions={directions} />;
 }

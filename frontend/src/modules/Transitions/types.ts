@@ -6,6 +6,7 @@ interface Empty extends Base {
 }
 type Pos = null | number;
 export type Direction = "up" | "left" | "right" | "down";
+export type Conections = [Direction, Pos][];
 export interface Street extends Base {
   type: "street" | "streetLight";
   conections: Record<Direction, Pos>;
@@ -13,5 +14,6 @@ export interface Street extends Base {
 }
 export interface Building extends Base {
   type: "building";
+  door: Record<Direction, Pos>;
 }
 export type Node = Empty | Building | Street;
