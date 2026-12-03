@@ -11,7 +11,7 @@ const { class: className = "", ...rest } = Astro.props;
 <style>
   @reference "@styles";
   .link {
-    @apply relative min-w-fit;
+    @apply relative min-w-fit active:outline-0 focus:outline-0 select-none;
   }
   .link::after {
     content: " ";

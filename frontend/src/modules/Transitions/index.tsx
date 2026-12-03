@@ -27,7 +27,7 @@ export function Transitions({ data }: Props) {
             </div>
           ))}
         </div>
-        <ChangeBtn className="fixed bottom-5 right-10 focus:outline-0 bg-forground/10 p-3 rounded-full" />
+        <ChangeBtn className="fixed bottom-5 right-10 focus:outline-none active:outline-none bg-forground/10 p-3 rounded-full" />
       </>
     </IdentificationProvider>
   );
