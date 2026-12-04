@@ -15,19 +15,24 @@ import type { Color } from "@modules/Libs/Types";
 import type { ConcurPayload } from "../Types";
 
 async function sendResultsToServer(payload: ConcurPayload) {
-  const success = await fetch(`${CONCUR_URL}/${CONCUR_ENDPOINT}`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(payload)
-  })
+  try {
+    const success = await fetch(`${CONCUR_URL}/${CONCUR_ENDPOINT}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    })
 
-  if (success.status === 200) {
-    console.log(success);
+    if (success.status === 200) {
+      console.log(success);
+    }
+    else {
+      console.log("There has been an error sending concur results")
+    }
   }
-  else {
-    console.log("There has been an error sending concur results")
+  catch (e: any) {
+    console.log(e);
   }
 }
 
