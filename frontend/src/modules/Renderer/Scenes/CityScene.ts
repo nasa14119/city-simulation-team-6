@@ -277,6 +277,7 @@ export class CityScene extends BaseScene<CarEvents> {
   }
 
   render(deltaTime: number) {
+    this.simulTime -= deltaTime;
     if (this.simulTime <= 0 && !this.sentSimul) {
       sendResultsToServer(this.concPayload);
       this.sentSimul = true;
@@ -320,6 +321,5 @@ export class CityScene extends BaseScene<CarEvents> {
       car.object.transforms.rr.y = rotationAngle;
       this.prepareObject(car.object, viewProjectionMatrix);
     });
-    this.simulTime -= deltaTime;
   }
 }
