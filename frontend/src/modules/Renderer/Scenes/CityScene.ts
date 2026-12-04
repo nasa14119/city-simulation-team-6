@@ -42,6 +42,7 @@ export class CityScene extends BaseScene<CarEvents> {
   private timeDay = 60000;
   private timePassed = 0;
   private simulTime = SIMULATION_TIME;
+  private sentSimul = false;
   private concPayload: ConcurPayload = { "year": 2026, "classroom": 432, "name": "Equipo 6", "current_cars": 0, "total_arrived": 0, "total_spawned": 0 };
   constructor(gl: WebGL2RenderingContext) {
     const shaders = {
@@ -275,9 +276,10 @@ export class CityScene extends BaseScene<CarEvents> {
     }
   }
 
-  async render(deltaTime: number) {
-    if (this.simulTime <= 0) {
+  render(deltaTime: number) {
+    if (this.simulTime <= 0 && !this.sentSimul) {
       sendResultsToServer(this.concPayload);
+      this.sentSimul = true;
     }
     const viewProjectionMatrix = this.onFrameRender();
     this.updateLightColor(deltaTime);
