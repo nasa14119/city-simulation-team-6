@@ -1,0 +1,22 @@
+set -e
+# env variables defaults
+echo "HOST=localhost" > .env
+echo "BACKEND_PORT=4001" >> .env
+echo "FRONTEND_PORT=80" >> .env
+
+OUTPATH=backend/src/graph/map.txt
+
+# pull the map of this year
+curl -L https://raw.githubusercontent.com/gilecheverria/TC2008B/main/BaseProject/TrafficBackend/city_files/2026_base.txt \
+  -o /tmp/map.txt
+
+ROWS=$(tail -n 1 /tmp/map.txt | wc -c | tr -d ' ')
+COLUMNS=$(( $(cat /tmp/map.txt | wc -l | tr -d ' ') - 1))
+
+echo "${ROWS} ${COLUMNS}" > $OUTPATH
+cat /tmp/map.txt >> $OUTPATH
+
+rm /tmp/map.txt
+
+# starting proyect
+docker compose up --build -d
