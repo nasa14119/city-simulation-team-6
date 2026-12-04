@@ -3,5 +3,61 @@ import Main from "@layouts/Main.astro";
 ---
 
 <Main>
-  <h1>About us</h1>
+  <main class="w-screen h-screen flex flex-col justify-center items-center gap-5 fixed inset-0">
+    <div class="card">
+      <img
+        src="https://avatars.githubusercontent.com/u/106459008?v=4&size=64"
+        alt=""
+      />
+      <div class="content items-end">
+        <h1>Nicolas Amaya</h1>
+        <span>
+          <a target="_blank" href="http://nicolas-amaya.com">
+            Pagina Web
+          </a>
+          <a target="_blank" href="https://github.com/nasa14119">
+            Github
+          </a>
+        </span>
+      </div>
+    </div>
+    <div class="card flex-row-reverse">
+      <img
+        src="https://avatars.githubusercontent.com/u/191077186?v=4"
+        alt="Avatar"
+      />
+      <div class="content">
+        <h1>Santiago Martin</h1>
+        <span>
+          <a
+            href="https://www.instagram.com/santiago_martins06?hvrq=ZnU4cG5zczVyN3Vq&utm_source=qr"
+            target="_blank"
+          >
+            Instagram
+          </a>
+          <a href="https://github.com/SanMarv" target="_blank">
+            Github
+          </a>
+        </span>
+      </div>
+    </div>
+  </main>
 </Main>
+<style>
+  @reference "@styles";
+  img {
+    @apply rounded-full h-[40vh] aspect-square object-cover object-center;
+  }
+  .card {
+    @apply flex w-3/5;
+  }
+  h1 {
+    @apply text-5xl;
+  }
+  .content {
+    @apply flex px-8 w-full flex-col justify-center gap-5;
+  }
+  a {
+    @apply bg-yellow-400/20 px-10 py-2 rounded-xl mx-2;
+  }
+</style>

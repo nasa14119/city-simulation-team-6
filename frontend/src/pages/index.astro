@@ -1,19 +1,43 @@
 ---
+import { FolderGit2 } from "lucide-react";
 import Main from "../layouts/Main.astro";
 ---
 
 <Main>
   <main>
-    <h1>City</h1>
-    <h1>Simulation</h1>
+    <div class="flex flex-col justify-center gap-y-10 p-10">
+      <div class="items">
+        <h1>City</h1>
+        <h1>Simulation</h1>
+      </div>
+      <div class="flex justify-start gap-x-2 w-full">
+        <a
+          href="https://github.com/nasa14119/city-simulation-team-6"
+          target="_blank"
+          class="flex items-end bg-yellow-500/30 text-forground rounded-4xl px-10 py-2 w-full"
+        >
+          <FolderGit2 className="size-10 md:size-20" />
+          <span class="text-3xl md:text-5xl font-light pl-2">Code</span>
+        </a>
+      </div>
+    </div>
+    <div class="bg">
+      <div class="size-full bg-yellow-400 rounded-4xl"></div>
+    </div>
   </main>
 </Main>
 <style>
   @reference "@styles";
   h1 {
-    @apply font-bold text-[20dvh];
+    @apply font-bold text-[10vh] lg:text-[20dvh];
   }
   main {
-    @apply h-full flex justify-center flex-col;
+    @apply h-full grid md:grid-cols-[min-content_1fr];
+  }
+  .items {
+    @apply flex justify-center flex-col;
+  }
+  .bg {
+    @apply hidden md:block size-full p-[10%];
   }
 </style>
